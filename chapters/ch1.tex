@@ -1,0 +1,264 @@
+\chapter{Probability}\label{ch:prob}
+
+This chapter fixes the probabilistic language of the book. It defines random vectors, their densities, expectation and covariance, conditioning, Gaussian vectors, and Markov sequences. Two examples run through it and return in every later chapter: a scalar random walk, and an angle observed through its cosine and sine. Everything here lives on $\R^n$. The point of the chapter is to make explicit which steps use the vector-space structure of $\R^n$, because on a manifold those are exactly the steps that must be replaced.
+
+\section{Random vectors and densities}\label{sec:rv}
+
+\begin{definition}[Probability space]
+A \emph{probability space} is a triple $(\Omega,\F,\Prob)$. The set $\Omega$ is the sample space, $\F$ is a $\sigma$-algebra of subsets of $\Omega$ called events, and $\Prob:\F\to[0,1]$ is a probability measure.
+\end{definition}
+
+One probability space is fixed throughout the book. Every random object below is a function on $\Omega$.
+
+\begin{definition}[Random vector]
+A \emph{random vector} is a measurable map $x:\Omega\to\R^n$, that is, $x^{-1}(A)\in\F$ for every Borel set $A\subseteq\R^n$. For $n=1$ it is a \emph{random variable}. The \emph{distribution} of $x$ is the probability measure $A\mapsto\Prob(x\in A)$ on $\R^n$.
+\end{definition}
+
+We follow \cite{Sarkka2013} and use one letter for a random vector and for the dummy variable of its density. Context always settles which is meant.
+
+\begin{definition}[Density]
+A random vector $x$ in $\R^n$ has \emph{density} $p:\R^n\to[0,\infty)$ if
+\begin{equation*}
+  \Prob(x\in A)=\int_A p(x)\,\dd x
+\end{equation*}
+for every Borel set $A\subseteq\R^n$.
+\end{definition}
+
+\begin{standing}
+Every random vector in this book has a density.
+\end{standing}
+
+Two random vectors $x\in\R^n$ and $y\in\R^d$ stacked together form a random vector $(x,y)\in\R^{n+d}$. Its density $p(x,y)$ is the \emph{joint density}. The density of $x$ alone is the \emph{marginal}
+\begin{equation}\label{eq:marginal}
+  p(x)=\int_{\R^d}p(x,y)\,\dd y .
+\end{equation}
+The vectors $x$ and $y$ are \emph{independent} if $p(x,y)=p(x)\,p(y)$.
+
+Nothing in this section uses addition of vectors. A density is defined on any space that carries a reference measure, here Lebesgue measure $\dd x$. \Cref{ch:manifolds} reuses these definitions on a manifold with a different reference measure.
+
+\section{Expectation and conditioning}\label{sec:cond}
+
+\subsection*{Expectation and covariance}
+
+For a random vector $x$ with density $p$ and a function $g:\R^n\to\R^m$, the \emph{expectation} of $g(x)$ is
+\begin{equation*}
+  \E[g(x)]=\int_{\R^n}g(x)\,p(x)\,\dd x ,
+\end{equation*}
+whenever the integral converges absolutely. Expectation is linear in $g$.
+
+\begin{definition}[Mean and covariance]
+The \emph{mean} of $x$ is $m=\E[x]\in\R^n$. The \emph{covariance} of $x$ is the $n\times n$ matrix
+\begin{equation*}
+  P=\E\bigl[(x-m)(x-m)\T\bigr].
+\end{equation*}
+The \emph{cross-covariance} of $x$ and $y$, with means $m_x$ and $m_y$, is the $n\times d$ matrix $\E[(x-m_x)(y-m_y)\T]$.
+\end{definition}
+
+A covariance is symmetric and positive semidefinite, since $v\T Pv=\E[(v\T(x-m))^2]\ge0$ for every $v\in\R^n$. In components, $P^{ij}=\E[(x^i-m^i)(x^j-m^j)]$. Both indices are upper, because both factors are components of the vector $x-m$. This placement matters in \cref{ch:manifolds}, where $x-m$ becomes a tangent vector and $P$ becomes an element of a tensor product of tangent spaces.
+
+The definitions of mean and covariance use the subtraction $x-m$. This is the first use of the vector-space structure of $\R^n$. The mean is also the unique point $m$ with
+\begin{equation}\label{eq:mean-zero}
+  \E[x-m]=0 .
+\end{equation}
+This second form is the one that survives on a manifold.
+
+\subsection*{Conditional densities and Bayes' rule}
+
+\begin{definition}[Conditional density]
+Let $(x,y)$ have joint density $p(x,y)$. For each $y$ with $p(y)>0$, the \emph{conditional density} of $x$ given $y$ is
+\begin{equation*}
+  p(x\given y)=\frac{p(x,y)}{p(y)} .
+\end{equation*}
+\end{definition}
+
+Writing the joint density both ways, $p(x,y)=p(y\given x)\,p(x)=p(x\given y)\,p(y)$, and using \cref{eq:marginal} for $p(y)$, gives the central identity of the book.
+
+\begin{proposition}[Bayes' rule]\label{prop:bayes}
+For each $y$ with $p(y)>0$,
+\begin{equation}\label{eq:bayes}
+  p(x\given y)=\frac{p(y\given x)\,p(x)}{\int_{\R^n}p(y\given x)\,p(x)\,\dd x} .
+\end{equation}
+\end{proposition}
+
+In this language $p(x)$ is the \emph{prior}, $p(y\given x)$ as a function of $x$ is the \emph{likelihood}, and $p(x\given y)$ is the \emph{posterior}. The denominator only normalizes. Bayes' rule uses no vector-space structure either.
+
+\begin{example}[Noisy angle]\label{ex:angle}
+An angle $\theta\in\R$ has prior $p(\theta)=\N(\theta\given m,P)$, the Gaussian density of \cref{sec:gauss}. It is observed through
+\begin{equation*}
+  y=\begin{bmatrix}\cos\theta\\ \sin\theta\end{bmatrix}+r,
+  \qquad p(r)=\N(r\given 0,\sigma^2 I_2),
+\end{equation*}
+with $r$ independent of $\theta$. Given $\theta$, the output $y$ is the fixed vector $(\cos\theta,\sin\theta)$ plus Gaussian noise, so the likelihood is
+\begin{equation*}
+  p(y\given\theta)=\N\Bigl(y\Bigm|\begin{bmatrix}\cos\theta\\ \sin\theta\end{bmatrix},\sigma^2I_2\Bigr).
+\end{equation*}
+It is $2\pi$-periodic in $\theta$. \Cref{fig:angle-bayes} shows the prior, the likelihood and the posterior \cref{eq:bayes} for one observed output. The prior selects one period of the likelihood. The posterior is not Gaussian, although the prior and the noise are.
+\end{example}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_angle_bayes.pdf}
+  \caption{Bayes' rule for the noisy angle, \cref{ex:angle}, with $m=0.5$, $P=1$, $\sigma=0.3$ and observed output $y=(-0.35,0.95)$. The likelihood, rescaled for display, is periodic. The posterior is computed by numerical integration of \cref{eq:bayes}.}
+  \label{fig:angle-bayes}
+\end{figure}
+
+\subsection*{The conditional mean as an estimate}
+
+For a fixed $y$, the \emph{conditional mean} is the mean of the posterior,
+\begin{equation*}
+  \E[x\given y]=\int_{\R^n}x\,p(x\given y)\,\dd x .
+\end{equation*}
+It is a function of $y$. Applied to the random vector $y$, it is itself a random vector, $\hat x:=\E[x\given y]$. This is the estimate of $x$ from $y$, and we always treat it as a random vector. Its \emph{error} is $e:=x-\hat x$.
+
+\begin{theorem}[The conditional mean minimizes the mean-square error]\label{thm:mmse}
+Let $\E[\norm{x}^2]<\infty$. For every function $g:\R^d\to\R^n$ with $\E[\norm{g(y)}^2]<\infty$,
+\begin{equation*}
+  \E\bigl[\norm{x-g(y)}^2\bigr]=\E\bigl[\norm{x-\hat x}^2\bigr]+\E\bigl[\norm{\hat x-g(y)}^2\bigr].
+\end{equation*}
+In particular $g(y)=\hat x$ minimizes $\E[\norm{x-g(y)}^2]$.
+\end{theorem}
+
+The proof rests on one identity: the error has zero mean given $y$,
+\begin{equation}\label{eq:err-zero}
+  \E[x-\hat x\given y]=\E[x\given y]-\hat x=0 .
+\end{equation}
+
+\begin{proof}
+Write $x-g(y)=(x-\hat x)+(\hat x-g(y))$ and expand the square. The cross term is $2\,\E[(x-\hat x)\T(\hat x-g(y))]$. Compute it by first integrating over $x$ with $y$ fixed and then over $y$. With $y$ fixed, $\hat x-g(y)$ is a constant vector, so by \cref{eq:err-zero} the inner integral is $\E[x-\hat x\given y]\T(\hat x-g(y))=0$. The cross term vanishes.
+\end{proof}
+
+\Cref{thm:mmse} is \cite[\S2.4]{Sarkka2013} in the notation of this book. It is the reason that every filter in this book carries a mean: the mean is the best estimate in the mean-square sense. \Cref{eq:err-zero} is the form that generalizes. On a manifold there is no $\E[x\given y]$, but the requirement that the error have zero conditional mean still makes sense once the error is defined.
+
+\section{Gaussian vectors}\label{sec:gauss}
+
+\begin{definition}[Gaussian density]
+For $m\in\R^n$ and a symmetric positive definite $n\times n$ matrix $P$,
+\begin{equation*}
+  \N(x\given m,P)=\frac{1}{(2\pi)^{n/2}\det(P)^{1/2}}\exp\Bigl(-\tfrac12(x-m)\T P^{-1}(x-m)\Bigr).
+\end{equation*}
+A random vector with this density is \emph{Gaussian} with mean $m$ and covariance $P$, written $x\sim\N(m,P)$.
+\end{definition}
+
+The exponent pairs the vector $x-m$ with itself through $P^{-1}$. So $P^{-1}$ has two lower indices, $(P^{-1})_{ij}$, and the exponent is the scalar $(P^{-1})_{ij}(x^i-m^i)(x^j-m^j)$, summed over $i$ and $j$.
+
+Gaussian vectors are closed under three operations: affine maps, marginalization, and conditioning. The next two lemmas state the last two for the pairs that occur in filtering. Their proofs are in \cref{app:gauss}.
+
+\begin{lemma}[Joint Gaussian {\cite[Lemma A.1]{Sarkka2013}}]\label{lem:joint}
+If $x\sim\N(m,P)$ and $p(y\given x)=\N(y\given Hx+u,R)$, with $H\in\R^{d\times n}$, $u\in\R^d$ and $R$ positive definite, then
+\begin{equation*}
+  \begin{bmatrix}x\\y\end{bmatrix}\sim\N\left(\begin{bmatrix}m\\Hm+u\end{bmatrix},\begin{bmatrix}P&PH\T\\HP&HPH\T+R\end{bmatrix}\right),
+  \qquad y\sim\N(Hm+u,\;HPH\T+R).
+\end{equation*}
+\end{lemma}
+
+\begin{lemma}[Conditional Gaussian {\cite[Lemma A.2]{Sarkka2013}}]\label{lem:cond}
+If
+\begin{equation*}
+  \begin{bmatrix}x\\y\end{bmatrix}\sim\N\left(\begin{bmatrix}a\\b\end{bmatrix},\begin{bmatrix}A&C\\C\T&B\end{bmatrix}\right),
+\end{equation*}
+then $x\sim\N(a,A)$, $y\sim\N(b,B)$, and
+\begin{equation*}
+  p(x\given y)=\N\bigl(x\given a+CB^{-1}(y-b),\;A-CB^{-1}C\T\bigr).
+\end{equation*}
+\end{lemma}
+
+Both lemmas use the linear structure of $\R^n$ in an essential way. \Cref{lem:joint} needs $y$ to depend on $x$ through an affine map. \Cref{lem:cond} returns a mean of the form $a+CB^{-1}(y-b)$: the prior mean plus a linear correction. The conditional covariance $A-CB^{-1}C\T$ does not depend on $y$.
+
+\begin{example}[One output of the random walk]\label{ex:rw-cond}
+Let $x\sim\N(m,P)$ be scalar and let $y=x+r$ with $r\sim\N(0,R)$ independent of $x$. Then $p(y\given x)=\N(y\given x,R)$. \Cref{lem:joint} with $H=1$, $u=0$ gives
+\begin{equation*}
+  \begin{bmatrix}x\\y\end{bmatrix}\sim\N\left(\begin{bmatrix}m\\m\end{bmatrix},\begin{bmatrix}P&P\\P&P+R\end{bmatrix}\right),
+\end{equation*}
+and \cref{lem:cond} gives
+\begin{equation*}
+  p(x\given y)=\N\Bigl(x\Bigm| m+\frac{P}{P+R}(y-m),\;\frac{PR}{P+R}\Bigr).
+\end{equation*}
+The posterior mean moves from $m$ toward the output by the fraction $P/(P+R)$. The posterior variance is smaller than both $P$ and $R$. \Cref{fig:cond} shows the joint density and the slice at one output.
+\end{example}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_gauss_cond.pdf}
+  \caption{Conditioning a joint Gaussian, \cref{ex:rw-cond}, with $m=0$, $P=1$, $R=0.5$. Left: level sets of $p(x,y)$ and the line $y=1.2$. Right: the slice of $p(x,y)$ along that line, normalized, is $p(x\given y)=\N(x\given0.8,1/3)$; the prior $p(x)$ is dashed.}
+  \label{fig:cond}
+\end{figure}
+
+\section{Markov models}\label{sec:markov}
+
+Filtering is about sequences of random vectors. We write $x_{0:k}$ for the stacked vector $(x_0,\dots,x_k)$.
+
+\begin{definition}[Markov sequence]
+A sequence of random vectors $x_0,x_1,\dots$ in $\R^n$ is a \emph{Markov sequence} if
+\begin{equation*}
+  p(x_k\given x_{0:k-1})=p(x_k\given x_{k-1})\qquad\text{for every }k\ge1 .
+\end{equation*}
+The function $p(x_k\given x_{k-1})$ is the \emph{transition density}.
+\end{definition}
+
+Given $x_{k-1}$, the past carries no further information about $x_k$. Repeated use of the definition of the conditional density factors the joint density into the initial density and the transitions,
+\begin{equation}\label{eq:markov-joint}
+  p(x_{0:k})=p(x_0)\prod_{j=1}^{k}p(x_j\given x_{j-1}).
+\end{equation}
+\Cref{fig:chain} draws this factorization as a graph.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[node distance=2.3cm]
+    \node[node] (x0) {$x_0$};
+    \node[node,right=of x0] (x1) {$x_1$};
+    \node[node,right=of x1] (x2) {$x_2$};
+    \node[right=of x2] (dots) {$\cdots$};
+    \node[node,right=of dots] (xk) {$x_k$};
+    \draw[sig] (x0) -- node[above]{\small$p(x_1\given x_0)$} (x1);
+    \draw[sig] (x1) -- node[above]{\small$p(x_2\given x_1)$} (x2);
+    \draw[sig] (x2) -- (dots);
+    \draw[sig] (dots) -- (xk);
+  \end{tikzpicture}
+  \caption{A Markov sequence. Each arrow is a transition density. The joint density \cref{eq:markov-joint} is the product of the initial density and the arrows.}
+  \label{fig:chain}
+\end{figure}
+
+\begin{proposition}[Chapman--Kolmogorov equation]\label{prop:ck}
+For a Markov sequence,
+\begin{equation}\label{eq:ck}
+  p(x_k)=\int_{\R^n}p(x_k\given x_{k-1})\,p(x_{k-1})\,\dd x_{k-1}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The joint density of $(x_{k-1},x_k)$ is $p(x_k\given x_{k-1})\,p(x_{k-1})$. Marginalize over $x_{k-1}$ by \cref{eq:marginal}.
+\end{proof}
+
+The Markov sequences of this book come from a state equation with additive noise.
+
+\begin{proposition}[State equations are Markov]\label{prop:state-markov}
+Let $f:\R^n\to\R^n$ be measurable, and let $x_0,q_0,q_1,\dots$ be independent random vectors, with $q_{k-1}$ having density $p_{q_{k-1}}$. Then
+\begin{equation}\label{eq:state}
+  x_k=f(x_{k-1})+q_{k-1}
+\end{equation}
+defines a Markov sequence with transition density $p(x_k\given x_{k-1})=p_{q_{k-1}}\bigl(x_k-f(x_{k-1})\bigr)$.
+\end{proposition}
+
+\begin{proof}
+By induction, $x_{0:k-1}$ is a function of $x_0,q_0,\dots,q_{k-2}$, so it is independent of $q_{k-1}$. Fix $x_{0:k-1}$. Then $x_k$ is the constant $f(x_{k-1})$ plus $q_{k-1}$, whose density does not depend on $x_{0:k-1}$. Translating a density by a constant gives the stated transition density, and it depends on $x_{0:k-1}$ only through $x_{k-1}$.
+\end{proof}
+
+The proof translated a density by a constant. That step adds a vector to a point, and it is the third place where this chapter uses the linear structure of $\R^n$.
+
+\begin{example}[Scalar random walk]\label{ex:rw}
+Let $x_0\sim\N(m_0,P_0)$ and $q_{k-1}\sim\N(0,Q)$ be scalar and independent, and let
+\begin{equation*}
+  x_k=x_{k-1}+q_{k-1}.
+\end{equation*}
+By \cref{prop:state-markov} the transition density is $\N(x_k\given x_{k-1},Q)$. If $x_{k-1}\sim\N(m_0,P_{k-1})$, then \cref{lem:joint} with $H=1$, $u=0$, $R=Q$ gives $x_k\sim\N(m_0,P_{k-1}+Q)$, which is the marginal \cref{eq:ck}. By induction
+\begin{equation*}
+  x_k\sim\N(m_0,\,P_0+kQ).
+\end{equation*}
+The mean stays put and the variance grows linearly in $k$. In \cref{ch:bayes} the random walk is observed through $y_k=x_k+r_k$, and \cref{ex:rw-cond} becomes one step of the Kalman filter.
+\end{example}
+
+\section{The geometric view}\label{sec:geo1}
+
+Three operations in this chapter used the linear structure of $\R^n$: the subtraction $x-m$ in the mean and the covariance, the affine maps in \cref{lem:joint,lem:cond}, and the translation of a density in \cref{prop:state-markov}. Densities, Bayes' rule, the Chapman--Kolmogorov equation, and the Markov property used none of it.
+
+The noisy angle already shows the strain. The output depends on the angle $\theta$ only through the point $(\cos\theta,\sin\theta)$ of the unit circle. The angles $\theta$ and $\theta+2\pi$ are the same physical state, yet $\theta-m$ and $\theta+2\pi-m$ are different numbers, and the mean of $\theta$ depends on which copy of each angle the density chooses. The state is a point of a curve in $\R^2$, not a number. \Cref{ch:manifolds} keeps the operations that need no linear structure and replaces the three that do.

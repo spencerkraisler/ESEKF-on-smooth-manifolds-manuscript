@@ -1,0 +1,44 @@
+\chapter{Gaussian Identities}\label{app:gauss}
+
+This appendix proves \cref{lem:joint,lem:cond}. Both follow from one fact: an invertible affine map sends a Gaussian vector to a Gaussian vector.
+
+\begin{lemma}[Invertible affine maps]\label{lem:affine}
+Let $w\sim\N(\mu,\Sigma)$ in $\R^n$, let $M$ be an invertible $n\times n$ matrix, and let $c\in\R^n$. Then $z=Mw+c\sim\N(M\mu+c,\;M\Sigma M\T)$.
+\end{lemma}
+
+\begin{proof}
+By the change-of-variables formula, $z$ has density $p_z(z)=p_w\bigl(M^{-1}(z-c)\bigr)/\abs{\det M}$. Put $\mu_z=M\mu+c$ and $\Sigma_z=M\Sigma M\T$. Then $M^{-1}(z-c)-\mu=M^{-1}(z-\mu_z)$, so the exponent of $p_w$ becomes
+\begin{equation*}
+  -\tfrac12(z-\mu_z)\T\Sigma_z^{-1}(z-\mu_z).
+\end{equation*}
+The normalizing constant becomes $(2\pi)^{-n/2}\det(\Sigma)^{-1/2}\abs{\det M}^{-1}=(2\pi)^{-n/2}\det(\Sigma_z)^{-1/2}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:cond}]
+Put $K=CB^{-1}$ and $w=x-Ky$. Then
+\begin{equation*}
+  \begin{bmatrix}w\\y\end{bmatrix}=\begin{bmatrix}I&-K\\0&I\end{bmatrix}\begin{bmatrix}x\\y\end{bmatrix}.
+\end{equation*}
+The matrix is invertible. By \cref{lem:affine}, $(w,y)$ is Gaussian with mean $(a-Kb,\,b)$ and covariance
+\begin{equation*}
+  \begin{bmatrix}I&-K\\0&I\end{bmatrix}\begin{bmatrix}A&C\\C\T&B\end{bmatrix}\begin{bmatrix}I&0\\-K\T&I\end{bmatrix}
+  =\begin{bmatrix}A-CB^{-1}C\T&0\\0&B\end{bmatrix}.
+\end{equation*}
+The covariance is block diagonal, so the density of $(w,y)$ is the product $\N(w\given a-Kb,\,A-CB^{-1}C\T)\,\N(y\given b,B)$. Hence $w$ and $y$ are independent and $y\sim\N(b,B)$. Fix $y$. Then $x=w+Ky$ is $w$ translated by the constant $Ky$, so
+\begin{equation*}
+  p(x\given y)=\N\bigl(x-Ky\given a-Kb,\,A-CB^{-1}C\T\bigr)=\N\bigl(x\given a+K(y-b),\,A-CB^{-1}C\T\bigr).
+\end{equation*}
+Exchanging the roles of $x$ and $y$ gives $x\sim\N(a,A)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:joint}]
+Let $r\sim\N(0,R)$ be independent of $x$ and put $\tilde y=Hx+u+r$. Given $x$, $\tilde y$ has density $\N(\tilde y\given Hx+u,R)$, the same conditional density as $y$. With the same prior on $x$, the joint densities $p(x)\,p(y\given x)$ of $(x,y)$ and of $(x,\tilde y)$ agree. Now
+\begin{equation*}
+  \begin{bmatrix}x\\\tilde y\end{bmatrix}=\begin{bmatrix}I&0\\H&I\end{bmatrix}\begin{bmatrix}x\\r\end{bmatrix}+\begin{bmatrix}0\\u\end{bmatrix},
+\end{equation*}
+and $(x,r)\sim\N\bigl((m,0),\operatorname{diag}(P,R)\bigr)$. \Cref{lem:affine} gives the stated mean and covariance
+\begin{equation*}
+  \begin{bmatrix}I&0\\H&I\end{bmatrix}\begin{bmatrix}P&0\\0&R\end{bmatrix}\begin{bmatrix}I&H\T\\0&I\end{bmatrix}=\begin{bmatrix}P&PH\T\\HP&HPH\T+R\end{bmatrix}.
+\end{equation*}
+The marginal of $y$ follows from \cref{lem:cond}.
+\end{proof}

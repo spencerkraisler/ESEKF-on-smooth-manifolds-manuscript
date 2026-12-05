@@ -1,0 +1,91 @@
+\documentclass[11pt,letterpaper,oneside]{book}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage[letterpaper,margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{standing}{Standing Assumption}
+\numberwithin{equation}{chapter}
+\numberwithin{figure}{chapter}
+
+% ---------------------------------------------------------------- macros
+% spaces
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\X}{\mathcal{X}}          % state space
+\newcommand{\Y}{\mathcal{Y}}          % output space
+\newcommand{\F}{\mathcal{F}}          % sigma-algebra
+\newcommand{\B}{\mathcal{B}}          % Borel sets
+% probability
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\N}{\mathrm{N}}           % Gaussian density, Sarkka's N(x | m, P)
+\newcommand{\given}{\,|\,}
+% geometry
+\newcommand{\Ret}{\mathcal{R}}        % retraction
+\newcommand{\oplusR}{\boxplus}
+\newcommand{\ominusR}{\boxminus}
+\newcommand{\dd}{\mathrm{d}}          % differential, upright
+\newcommand{\T}{^{\mathsf T}}
+% misc
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\tr}{\operatorname{tr}}
+
+% diagrams
+\tikzset{
+  blk/.style={draw,thick,minimum width=2.4em,minimum height=2em,inner sep=2pt},
+  node/.style={draw,thick,circle,minimum size=2.2em,inner sep=1pt},
+  obs/.style={draw,thick,circle,fill=black!12,minimum size=2.2em,inner sep=1pt},
+  sig/.style={-{Stealth[length=2mm]},thick},
+}
+
+\hypersetup{pdftitle={Error-State Extended Kalman Filter on Smooth Manifolds},pdfauthor={Spencer Kraisler}}
+
+\begin{document}
+\frontmatter
+\begin{titlepage}
+\centering
+\vspace*{2.5in}
+{\Huge Error-State Extended Kalman Filter\\[0.3em] on Smooth Manifolds\par}
+\vspace{0.6em}
+{\Large A Bayesian Introduction\par}
+\vspace{5.5em}
+{\large Spencer Kraisler\par}
+\vspace{1em}
+{Draft, December 2026\par}
+\end{titlepage}
+
+\tableofcontents
+
+\mainmatter
+\include{chapters/ch1}
+\include{chapters/ch2}
+\include{chapters/ch3}
+\include{chapters/ch4}
+\include{chapters/ch5}
+\appendix
+\include{chapters/appA}
+
+\backmatter
+\include{chapters/bib}
+\end{document}
