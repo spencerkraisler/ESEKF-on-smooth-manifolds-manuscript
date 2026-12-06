@@ -50,7 +50,15 @@ The density of $x$ alone is the \emph{marginal}
 \begin{equation}\label{eq:marginal}
   p(x)=\int_{\R}p(x,y)\,\dd y .
 \end{equation}
-The random variables $x$ and $y$ are \emph{independent} if $p(x,y)=p(x)\,p(y)$.
+The random variables $x$ and $y$ are \emph{independent} if $p(x,y)=p(x)\,p(y)$. More generally, finitely many random variables are independent if their joint density is the product of their densities, and a sequence of random variables is independent if every finite subcollection is.
+
+\begin{definition}[Gaussian random variable]
+Let $m\in\R$ and $P>0$. The \emph{Gaussian density} with mean $m$ and variance $P$ is
+\begin{equation*}
+  \N(x\given m,P)=\frac{1}{\sqrt{2\pi P}}\exp\Bigl(-\frac{(x-m)^2}{2P}\Bigr).
+\end{equation*}
+A random variable with this density is \emph{Gaussian}, written $x\sim\N(m,P)$.
+\end{definition}
 
 \section{Expectation and conditioning}\label{sec:cond}
 
@@ -119,7 +127,7 @@ Write $x-g(y)=(x-\hat x)+(\hat x-g(y))$ and expand the square. The cross term is
 A \emph{random vector} in $\R^n$ is a tuple $x=(x^1,\dots,x^n)$ of random variables.
 \end{definition}
 
-Densities, joint densities, marginals, conditional densities, Bayes' rule, expectation, the conditional mean and \cref{thm:mmse} carry over from random variables to random vectors. Integrals over $\R$ become integrals over $\R^n$, and in \cref{thm:mmse} the square becomes the squared Euclidean norm. We use them for random vectors without further comment. The one new object is the covariance matrix.
+Densities, joint densities, marginals, conditional densities, Bayes' rule, expectation, the conditional mean and \cref{thm:mmse} carry over from random variables to random vectors. Integrals over $\R$ become integrals over $\R^n$, and in \cref{thm:mmse} the square becomes the squared Euclidean norm. We use them for random vectors without further comment. The new objects are the covariance matrix and the Gaussian density on $\R^n$.
 
 \begin{definition}[Covariance matrix]
 The \emph{mean} of a random vector $x$ in $\R^n$ is $m=\E[x]\in\R^n$. Its \emph{covariance} is the $n\times n$ matrix $P$ with entries
@@ -131,7 +139,15 @@ that is, $P=\E[(x-m)(x-m)\T]$.
 
 A covariance is symmetric and positive semidefinite, since $v\T Pv=\E[(v\T(x-m))^2]\ge0$ for every $v\in\R^n$. Both indices of $P^{ij}$ are upper, because both factors are components of the vector $x-m$.
 
-We write $\N(x\given m,P)$ for the Gaussian density on $\R^n$ with mean $m$ and positive definite covariance $P$, and $x\sim\N(m,P)$ for a Gaussian random vector. The inverse $P^{-1}$ in the exponent carries two lower indices, so that $(P^{-1})_{ij}(x^i-m^i)(x^j-m^j)$, summed over $i$ and $j$, is a number.
+\begin{definition}[Gaussian random vector]
+Let $m\in\R^n$ and let $P$ be a symmetric positive definite $n\times n$ matrix. The \emph{Gaussian density} on $\R^n$ with mean $m$ and covariance $P$ is
+\begin{equation*}
+  \N(x\given m,P)=\frac{1}{(2\pi)^{n/2}\det(P)^{1/2}}\exp\Bigl(-\tfrac12(x-m)\T P^{-1}(x-m)\Bigr).
+\end{equation*}
+A random vector with this density is \emph{Gaussian}, written $x\sim\N(m,P)$.
+\end{definition}
+
+For $n=1$ this is the Gaussian density of \cref{sec:rv}. The inverse $P^{-1}$ carries two lower indices, so that the exponent is the number $(P^{-1})_{ij}(x^i-m^i)(x^j-m^j)$, summed over $i$ and $j$. The identity matrix of size $n$ is $I_n$.
 
 \begin{example}[Noisy angle]\label{ex:angle}
 An angle $\theta\in\R$ has prior $p(\theta)=\N(\theta\given m,P)$. It is observed through the random vector
