@@ -2,8 +2,27 @@
 
 \section{Random vectors and densities}\label{sec:rv}
 
+\begin{definition}[$\sigma$-algebra]
+Let $\Omega$ be a set. A \emph{$\sigma$-algebra} on $\Omega$ is a collection $\F$ of subsets of $\Omega$ such that
+\begin{enumerate}[label=(\roman*)]
+  \item $\Omega\in\F$;
+  \item if $A\in\F$, then its complement $\Omega\setminus A\in\F$;
+  \item if $A_1,A_2,\ldots\in\F$, then $\bigcup_{i=1}^\infty A_i\in\F$.
+\end{enumerate}
+\end{definition}
+
+The \emph{Borel $\sigma$-algebra} on $\R^n$ is the smallest $\sigma$-algebra on $\R^n$ that contains every open set. Its elements are the \emph{Borel sets}.
+
+\begin{definition}[Probability measure]
+Let $\F$ be a $\sigma$-algebra on $\Omega$. A \emph{probability measure} on $\F$ is a function $\Prob:\F\to[0,1]$ such that
+\begin{enumerate}[label=(\roman*)]
+  \item $\Prob(\Omega)=1$;
+  \item if $A_1,A_2,\ldots\in\F$ are pairwise disjoint, then $\Prob\bigl(\bigcup_{i=1}^\infty A_i\bigr)=\sum_{i=1}^\infty\Prob(A_i)$.
+\end{enumerate}
+\end{definition}
+
 \begin{definition}[Probability space]
-A \emph{probability space} is a triple $(\Omega,\F,\Prob)$. The set $\Omega$ is the sample space, $\F$ is a $\sigma$-algebra of subsets of $\Omega$ called events, and $\Prob:\F\to[0,1]$ is a probability measure.
+A \emph{probability space} is a triple $(\Omega,\F,\Prob)$, where $\Omega$ is a set, $\F$ is a $\sigma$-algebra on $\Omega$, and $\Prob$ is a probability measure on $\F$. The set $\Omega$ is the \emph{sample space}, and the elements of $\F$ are \emph{events}.
 \end{definition}
 
 One probability space is fixed throughout the book. Every random object below is a function on $\Omega$.
