@@ -1,2 +1,242 @@
 \chapter{Bayesian State Estimation}\label{ch:bayes}
-To be written.
+
+\section{Hidden Markov models and the filtering equations}\label{sec:hmm}
+
+We write $y_{1:k}$ for the stacked vector $(y_1,\dots,y_k)$, and $y_{1:0}$ for the empty collection, so that conditioning on $y_{1:0}$ is no conditioning at all.
+
+\begin{definition}[Hidden Markov model]\label{def:hmm}
+A \emph{hidden Markov model} consists of random vectors $x_0,x_1,\dots$ in $\R^n$, the \emph{states}, and random vectors $y_1,y_2,\dots$ in $\R^d$, the \emph{outputs}, with the following two properties for every $k\ge1$:
+\begin{align}
+  p(x_k\given x_{0:k-1},y_{1:k-1})&=p(x_k\given x_{k-1}),\label{eq:hmm-markov}\\
+  p(y_k\given x_{0:k},y_{1:k-1})&=p(y_k\given x_k).\label{eq:hmm-output}
+\end{align}
+The function $p(x_k\given x_{k-1})$ is the \emph{transition density}, and $p(y_k\given x_k)$ is the \emph{output density}.
+\end{definition}
+
+The first property says that the states form a Markov sequence, and that past outputs carry no information about $x_k$ beyond $x_{k-1}$. The second says that $y_k$ depends on the past only through the current state. This is \cite[Def.~4.1]{Sarkka2013}. \Cref{fig:hmm} draws the model as a graph.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[node distance=1.25cm and 1.9cm]
+    \node[node] (x0) {$x_0$};
+    \node[node,right=of x0] (x1) {$x_1$};
+    \node[node,right=of x1] (x2) {$x_2$};
+    \node[right=of x2] (dots) {$\cdots$};
+    \node[node,right=of dots] (xk) {$x_k$};
+    \node[obs,below=of x1] (y1) {$y_1$};
+    \node[obs,below=of x2] (y2) {$y_2$};
+    \node[obs,below=of xk] (yk) {$y_k$};
+    \draw[sig] (x0) -- (x1);
+    \draw[sig] (x1) -- (x2);
+    \draw[sig] (x2) -- (dots);
+    \draw[sig] (dots) -- (xk);
+    \draw[sig] (x1) -- (y1);
+    \draw[sig] (x2) -- (y2);
+    \draw[sig] (xk) -- (yk);
+  \end{tikzpicture}
+  \caption{A hidden Markov model. Horizontal arrows are transition densities and vertical arrows are output densities. The states (white) are hidden; the outputs (gray) are observed.}
+  \label{fig:hmm}
+\end{figure}
+
+\begin{definition}[Predicted and filtering densities]
+The \emph{predicted density} at step $k$ is $p(x_k\given y_{1:k-1})$. The \emph{filtering density} is $p(x_k\given y_{1:k})$.
+\end{definition}
+
+\begin{theorem}[Bayesian filtering equations {\cite[Thm.~4.1]{Sarkka2013}}]\label{thm:bayes-filter}
+For a hidden Markov model and every $k\ge1$,
+\begin{align}
+  p(x_k\given y_{1:k-1})&=\int_{\R^n}p(x_k\given x_{k-1})\,p(x_{k-1}\given y_{1:k-1})\,\dd x_{k-1},\label{eq:predict}\\
+  p(x_k\given y_{1:k})&=\frac{p(y_k\given x_k)\,p(x_k\given y_{1:k-1})}{\int_{\R^n}p(y_k\given x_k)\,p(x_k\given y_{1:k-1})\,\dd x_k}.\label{eq:update}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+\emph{Prediction.} By \cref{eq:hmm-markov}, $p(x_k\given x_{k-1},y_{1:k-1})=p(x_k\given x_{k-1})$. So the joint density of $(x_{k-1},x_k)$ given $y_{1:k-1}$ is $p(x_k\given x_{k-1})\,p(x_{k-1}\given y_{1:k-1})$. Marginalize over $x_{k-1}$.
+
+\emph{Update.} Apply Bayes' rule, \cref{prop:bayes}, to $x_k$ and $y_k$, with every density conditioned on $y_{1:k-1}$. The likelihood is $p(y_k\given x_k,y_{1:k-1})$. By \cref{eq:hmm-output}, after marginalizing $x_{0:k-1}$, it equals $p(y_k\given x_k)$.
+\end{proof}
+
+Starting from the density $p(x_0)$, the two equations alternate: \cref{eq:predict} moves the density forward through the dynamics, and \cref{eq:update} corrects it with the new output.
+
+\begin{definition}[Estimates and covariances]
+The \emph{predicted estimate} and the \emph{filtered estimate} are the conditional means
+\begin{equation*}
+  \hat x_k^-=\E[x_k\given y_{1:k-1}],\qquad \hat x_k=\E[x_k\given y_{1:k}].
+\end{equation*}
+The \emph{predicted covariance} $P_k^-$ and the \emph{filtered covariance} $P_k$ are the covariances of the predicted and filtering densities.
+\end{definition}
+
+Each estimate is a function of the outputs, so it is a random vector. By \cref{thm:mmse}, $\hat x_k$ is the estimate of $x_k$ from $y_{1:k}$ with the least mean-square error.
+
+All the models in this book have the following form.
+
+\begin{proposition}[Additive Gaussian noise]\label{prop:additive}
+Let $f:\R^n\to\R^n$ and $h:\R^n\to\R^d$ be continuous. Let $x_0$, $q_0,q_1,\dots$ and $r_1,r_2,\dots$ be independent, with $q_{k-1}\sim\N(0,Q_{k-1})$ and $r_k\sim\N(0,R_k)$. Then
+\begin{equation}\label{eq:model}
+  x_k=f(x_{k-1})+q_{k-1},\qquad y_k=h(x_k)+r_k
+\end{equation}
+is a hidden Markov model with transition and output densities
+\begin{equation*}
+  p(x_k\given x_{k-1})=\N\bigl(x_k\given f(x_{k-1}),Q_{k-1}\bigr),\qquad p(y_k\given x_k)=\N\bigl(y_k\given h(x_k),R_k\bigr).
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+The vectors $x_{0:k-1}$ and $y_{1:k-1}$ are functions of $x_0,q_{0:k-2},r_{1:k-1}$, so they are independent of $q_{k-1}$. Fix them. Then $x_k$ is the constant $f(x_{k-1})$ plus $q_{k-1}$, which gives \cref{eq:hmm-markov} with the stated transition density. Likewise $x_{0:k}$ and $y_{1:k-1}$ are independent of $r_k$, and fixing them gives \cref{eq:hmm-output}.
+\end{proof}
+
+\begin{standing}
+The model is \cref{eq:model}, with $x_0\sim\N(\hat x_0,P_0)$, and $P_0$, $Q_{k-1}$, $R_k$ positive definite.
+\end{standing}
+
+\section{The Kalman filter}\label{sec:kf}
+
+In this section the model is linear:
+\begin{equation}\label{eq:linear}
+  x_k=A_{k-1}x_{k-1}+q_{k-1},\qquad y_k=H_kx_k+r_k,
+\end{equation}
+with $A_{k-1}$ an $n\times n$ matrix and $H_k$ a $d\times n$ matrix. The filter rests on two facts about Gaussian vectors, which we state without proof.
+
+\begin{lemma}[Joint Gaussian {\cite[Lemma~A.1]{Sarkka2013}}]\label{lem:joint}
+If $x\sim\N(m,P)$ in $\R^n$ and $p(y\given x)=\N(y\given Hx+u,R)$ in $\R^d$, then
+\begin{equation*}
+  \begin{bmatrix}x\\y\end{bmatrix}\sim\N\left(\begin{bmatrix}m\\Hm+u\end{bmatrix},\begin{bmatrix}P&PH\T\\HP&HPH\T+R\end{bmatrix}\right).
+\end{equation*}
+\end{lemma}
+
+\begin{lemma}[Conditional Gaussian {\cite[Lemma~A.2]{Sarkka2013}}]\label{lem:cond}
+If
+\begin{equation*}
+  \begin{bmatrix}x\\y\end{bmatrix}\sim\N\left(\begin{bmatrix}a\\b\end{bmatrix},\begin{bmatrix}A&C\\C\T&B\end{bmatrix}\right),
+\end{equation*}
+then $y\sim\N(b,B)$ and $p(x\given y)=\N\bigl(x\given a+CB^{-1}(y-b),\;A-CB^{-1}C\T\bigr)$.
+\end{lemma}
+
+\begin{theorem}[Kalman filter {\cite[Thm.~4.2]{Sarkka2013}}]\label{thm:kf}
+For the linear model \cref{eq:linear}, the predicted and filtering densities are Gaussian,
+\begin{equation*}
+  p(x_k\given y_{1:k-1})=\N(x_k\given\hat x_k^-,P_k^-),\qquad p(x_k\given y_{1:k})=\N(x_k\given\hat x_k,P_k),
+\end{equation*}
+and their parameters satisfy the recursion
+\begin{align}
+  \hat x_k^-&=A_{k-1}\hat x_{k-1}, & P_k^-&=A_{k-1}P_{k-1}A_{k-1}\T+Q_{k-1},\label{eq:kf-predict}\\[0.3em]
+  z_k&=y_k-H_k\hat x_k^-, & S_k&=H_kP_k^-H_k\T+R_k,\notag\\
+  K_k&=P_k^-H_k\T S_k^{-1}, & \hat x_k&=\hat x_k^-+K_kz_k,\label{eq:kf-update}\\
+  & & P_k&=P_k^--K_kS_kK_k\T.\notag
+\end{align}
+\end{theorem}
+
+The vector $z_k$ is the \emph{innovation}, $S_k$ is its covariance given $y_{1:k-1}$, and $K_k$ is the \emph{gain}.
+
+\begin{proof}
+By induction on $k$. The case $k=0$ is the standing assumption. Assume $p(x_{k-1}\given y_{1:k-1})=\N(x_{k-1}\given\hat x_{k-1},P_{k-1})$. Every density below is conditioned on $y_{1:k-1}$.
+
+\emph{Prediction.} The transition density is $\N(x_k\given A_{k-1}x_{k-1},Q_{k-1})$. \Cref{lem:joint} with $H=A_{k-1}$, $u=0$, $R=Q_{k-1}$, followed by \cref{lem:cond}, gives $x_k\sim\N(A_{k-1}\hat x_{k-1},\,A_{k-1}P_{k-1}A_{k-1}\T+Q_{k-1})$. This is \cref{eq:kf-predict}.
+
+\emph{Update.} The output density is $\N(y_k\given H_kx_k,R_k)$. \Cref{lem:joint} gives
+\begin{equation*}
+  \begin{bmatrix}x_k\\y_k\end{bmatrix}\sim\N\left(\begin{bmatrix}\hat x_k^-\\H_k\hat x_k^-\end{bmatrix},\begin{bmatrix}P_k^-&P_k^-H_k\T\\H_kP_k^-&S_k\end{bmatrix}\right).
+\end{equation*}
+\Cref{lem:cond} gives the mean $\hat x_k^-+P_k^-H_k\T S_k^{-1}(y_k-H_k\hat x_k^-)=\hat x_k^-+K_kz_k$ and the covariance $P_k^--P_k^-H_k\T S_k^{-1}H_kP_k^-=P_k^--K_kS_kK_k\T$.
+\end{proof}
+
+In components, with indices $i,j$ on $\R^n$ and $a,b$ on $\R^d$,
+\begin{equation*}
+  S_k^{ab}=(H_k)^a{}_i\,(P_k^-)^{ij}\,(H_k)^b{}_j+R_k^{ab},\qquad (K_k)^i{}_a=(P_k^-)^{ij}\,(H_k)^b{}_j\,(S_k^{-1})_{ba},
+\end{equation*}
+summed over repeated indices. The gain maps an innovation, with an upper index $a$, to a correction of the state, with an upper index $i$.
+
+\begin{example}[Kalman filter for the random walk]\label{ex:rw-kf}
+The random walk of \cref{ex:rw} observed in noise is the scalar model
+\begin{equation*}
+  x_k=x_{k-1}+q_{k-1},\qquad y_k=x_k+r_k,
+\end{equation*}
+with $A_{k-1}=H_k=1$, $Q_{k-1}=Q$ and $R_k=R$. The Kalman filter is
+\begin{equation*}
+  \hat x_k^-=\hat x_{k-1},\quad P_k^-=P_{k-1}+Q,\quad K_k=\frac{P_k^-}{P_k^-+R},\quad \hat x_k=\hat x_k^-+K_k(y_k-\hat x_k^-),\quad P_k=\frac{P_k^-R}{P_k^-+R}.
+\end{equation*}
+The estimate moves toward each output by the fraction $K_k\in(0,1)$. \Cref{fig:rw-kf} shows one realization.
+\end{example}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_rw_kf.pdf}
+  \caption{The Kalman filter for the random walk, \cref{ex:rw-kf}, with $\hat x_0=0$, $P_0=1$, $Q=0.05$, $R=0.5$. The shaded band is $\hat x_k\pm3P_k^{1/2}$. A grid-based evaluation of \cref{eq:predict,eq:update} gives the same means and variances to within $10^{-6}$.}
+  \label{fig:rw-kf}
+\end{figure}
+
+\section{The extended Kalman filter}\label{sec:ekf}
+
+When $f$ or $h$ is nonlinear, the densities in \cref{thm:bayes-filter} are not Gaussian, and the integrals have no closed form. The extended Kalman filter replaces each nonlinear map by its first-order Taylor polynomial at the current estimate, and then applies the Kalman filter.
+
+\begin{definition}[Jacobian matrix]
+Let $g:\R^n\to\R^d$ be differentiable at $m$. Its \emph{Jacobian matrix} at $m$ is the $d\times n$ matrix with entries
+\begin{equation*}
+  \frac{\partial g^a}{\partial x^i}(m),\qquad a=1,\dots,d,\quad i=1,\dots,n,
+\end{equation*}
+row $a$ and column $i$.
+\end{definition}
+
+\begin{definition}[Linearized Gaussian approximation {\cite[Alg.~5.1]{Sarkka2013}}]\label{def:lin}
+Let $x\sim\N(m,P)$ in $\R^n$, let $q\sim\N(0,Q)$ in $\R^d$ be independent of $x$, and let $g:\R^n\to\R^d$ be differentiable at $m$, with Jacobian matrix $G$ at $m$. The \emph{linearized Gaussian approximation} of $y=g(x)+q$ replaces $g(x)$ by its first-order Taylor polynomial $g(m)+G(x-m)$.
+\end{definition}
+
+With the replacement, $p(y\given x)=\N(y\given Gx+g(m)-Gm,\,Q)$, and \cref{lem:joint} gives
+\begin{equation}\label{eq:lin-joint}
+  \begin{bmatrix}x\\y\end{bmatrix}\approx\N\left(\begin{bmatrix}m\\g(m)\end{bmatrix},\begin{bmatrix}P&PG\T\\GP&GPG\T+Q\end{bmatrix}\right).
+\end{equation}
+The approximation is good when $g$ is close to affine on the region where $x$ has most of its probability. \Cref{fig:lin} shows it for the output map of the noisy angle.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_lin.pdf}
+  \caption{The linearized Gaussian approximation for $g(\theta)=(\cos\theta,\sin\theta)$, with $\theta\sim\N(0.8,P)$ and no noise. Dots: samples of $g(\theta)$, which lie on the unit circle. Blue segment: the Taylor polynomial $g(m)+G(\theta-m)$ for $\abs{\theta-m}\le3P^{1/2}$, which carries the approximate density of $y$. Left: $P=0.01$, where the two agree. Right: $P=0.5$, where they do not.}
+  \label{fig:lin}
+\end{figure}
+
+Applying \cref{def:lin} to $f$ in the prediction and to $h$ in the update, with the Jacobian matrices
+\begin{equation*}
+  A_{k-1}=\text{Jacobian matrix of $f$ at $\hat x_{k-1}$},\qquad H_k=\text{Jacobian matrix of $h$ at $\hat x_k^-$},
+\end{equation*}
+and then repeating the proof of \cref{thm:kf}, gives the filter.
+
+\begin{definition}[Extended Kalman filter {\cite[Alg.~5.4]{Sarkka2013}}]\label{def:ekf}
+Starting from $\hat x_0$ and $P_0$, the \emph{extended Kalman filter} computes, for $k\ge1$,
+\begin{align}
+  \hat x_k^-&=f(\hat x_{k-1}), & P_k^-&=A_{k-1}P_{k-1}A_{k-1}\T+Q_{k-1},\label{eq:ekf-predict}\\[0.3em]
+  z_k&=y_k-h(\hat x_k^-), & S_k&=H_kP_k^-H_k\T+R_k,\notag\\
+  K_k&=P_k^-H_k\T S_k^{-1}, & \hat x_k&=\hat x_k^-+K_kz_k,\label{eq:ekf-update}\\
+  & & P_k&=P_k^--K_kS_kK_k\T.\notag
+\end{align}
+\end{definition}
+
+The extended Kalman filter approximates the filtering density by $\N(x_k\given\hat x_k,P_k)$. Its $\hat x_k$ and $P_k$ are the outputs of the recursion, not the exact conditional mean and covariance. We keep the same symbols for them. For a linear model, the Jacobian matrices are $A_{k-1}$ and $H_k$ themselves, and the extended Kalman filter is the Kalman filter.
+
+\begin{remark}[Linear structure in the extended Kalman filter]\label{rem:linear}
+The derivation uses four operations of the vector space $\R^n$:
+\begin{enumerate}[label=(\roman*)]
+  \item the difference $x-m$, in the covariance and in the Taylor polynomial;
+  \item the Taylor polynomial $g(m)+G(x-m)$ itself, which adds a vector to the point $g(m)$;
+  \item the joint Gaussian density on $\R^n\times\R^d$ in \cref{eq:lin-joint};
+  \item the innovation $y_k-h(\hat x_k^-)$ and the correction $\hat x_k^-+K_kz_k$.
+\end{enumerate}
+\end{remark}
+
+\begin{example}[Extended Kalman filter for the rotating angle]\label{ex:angle-ekf}
+The angle of \cref{ex:angle} now rotates at a known rate $\omega$, sampled every $\Delta t$:
+\begin{equation*}
+  \theta_k=\theta_{k-1}+\omega\Delta t+q_{k-1},\qquad y_k=\begin{bmatrix}\cos\theta_k\\ \sin\theta_k\end{bmatrix}+r_k,
+\end{equation*}
+with $q_{k-1}\sim\N(0,Q)$ and $r_k\sim\N(0,\sigma^2I_2)$. Here $f(\theta)=\theta+\omega\Delta t$, so $A_{k-1}=1$, and
+\begin{equation*}
+  H_k=\begin{bmatrix}-\sin\hat\theta_k^-\\ \cos\hat\theta_k^-\end{bmatrix},\qquad S_k=P_k^-H_kH_k\T+\sigma^2I_2 .
+\end{equation*}
+Since $H_k\T H_k=1$, the gain is $K_k=P_k^-H_k\T S_k^{-1}=\frac{P_k^-}{P_k^-+\sigma^2}H_k\T$. The correction $K_kz_k$ is the component of the innovation along the tangent direction of the circle at $(\cos\hat\theta_k^-,\sin\hat\theta_k^-)$, scaled by $P_k^-/(P_k^-+\sigma^2)$. \Cref{fig:angle-ekf} shows one realization.
+\end{example}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_angle_ekf.pdf}
+  \caption{The extended Kalman filter for the rotating angle, \cref{ex:angle-ekf}, with $\omega=0.5$, $\Delta t=0.1$, $Q=10^{-3}$, $\sigma=0.3$, $\hat\theta_0=0$, $P_0=1$. Left: true angle and estimate, with the band $\hat\theta_k\pm3P_k^{1/2}$. Right: the estimation error $\theta_k-\hat\theta_k$ and $\pm3P_k^{1/2}$.}
+  \label{fig:angle-ekf}
+\end{figure}
