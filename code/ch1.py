@@ -43,29 +43,6 @@ ax.set_xlabel(r'$\theta$ (rad)')
 ax.legend(loc='upper right')
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'fig_angle_bayes.pdf'))
 
-# ---- Example 1.x (one output of the random walk): conditioning a joint Gaussian
-m, P, R, y0 = 0.0, 1.0, 0.5, 1.2
-S = np.array([[P, P], [P, P + R]])
-mu_c, var_c = m + P / (P + R) * (y0 - m), P * R / (P + R)
-print('conditioning: mean %.4f (text 0.8), var %.4f (text 1/3)' % (mu_c, var_c))
-assert abs(mu_c - 0.8) < 1e-12 and abs(var_c - 1 / 3) < 1e-12
-xs = np.linspace(-3, 3, 400); ys = np.linspace(-3, 3, 400)
-Xg, Yg = np.meshgrid(xs, ys)
-Si = np.linalg.inv(S)
-Z = np.exp(-0.5 * (Si[0, 0] * Xg ** 2 + 2 * Si[0, 1] * Xg * Yg + Si[1, 1] * Yg ** 2))
-# check: the normalized slice equals the conditional density
-sl = np.exp(-0.5 * (Si[0, 0] * xs ** 2 + 2 * Si[0, 1] * xs * y0 + Si[1, 1] * y0 ** 2))
-sl /= np.trapezoid(sl, xs)
-d = np.max(np.abs(sl - gauss(xs, mu_c, var_c))); print("slice vs conditional density, max diff %.2e" % d); assert d < 1e-4
-fig, ax = plt.subplots(1, 2, figsize=(6.3, 2.6))
-ax[0].contour(Xg, Yg, Z, levels=[0.05, 0.2, 0.4, 0.6, 0.8], colors='k', linewidths=0.8)
-ax[0].axhline(y0, color='tab:blue'); ax[0].set_aspect('equal')
-ax[0].set_xlabel(r'$x$'); ax[0].set_ylabel(r'$y$'); ax[0].set_title(r'$p(x,y)$')
-ax[1].plot(xs, gauss(xs, m, P), 'k--', label=r'$p(x)$')
-ax[1].plot(xs, sl, color='tab:blue', label=r'$p(x\,|\,y=1.2)$')
-ax[1].set_xlabel(r'$x$'); ax[1].legend(loc='upper left')
-fig.tight_layout(); fig.savefig(os.path.join(FIG, 'fig_gauss_cond.pdf'))
-
 # ---- Example 1.x (scalar random walk): x_k ~ N(m0, P0 + k Q), Monte Carlo check
 rng = np.random.default_rng(0)
 m0, P0, Q, k, n = 1.0, 0.5, 0.2, 10, 400000
@@ -75,7 +52,7 @@ for _ in range(k):
 print('random walk: sample mean %.4f (m0=%.1f), sample var %.4f (P0+kQ=%.1f)' % (x.mean(), m0, x.var(), P0 + k * Q))
 assert abs(x.mean() - m0) < 0.01 and abs(x.var() - (P0 + k * Q)) < 0.02
 
-# ---- Theorem (MMSE) and Lemma (conditional Gaussian) on a random 3+2 joint Gaussian
+# ---- Theorem (MMSE) on a random 3+2 joint Gaussian (vector form)
 A = rng.standard_normal((5, 5)); Sig = A @ A.T + 0.5 * np.eye(5); mu = rng.standard_normal(5)
 Ax, C, B = Sig[:3, :3], Sig[:3, 3:], Sig[3:, 3:]
 z = rng.multivariate_normal(mu, Sig, size=400000)
