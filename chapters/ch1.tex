@@ -11,7 +11,11 @@ Let $\Omega$ be a set. A \emph{$\sigma$-algebra} on $\Omega$ is a collection $\F
 \end{enumerate}
 \end{definition}
 
-The \emph{Borel $\sigma$-algebra} on $\R^n$ is the smallest $\sigma$-algebra on $\R^n$ that contains every open set. Its elements are the \emph{Borel sets}.
+\begin{definition}[Borel $\sigma$-algebra]
+The \emph{Borel $\sigma$-algebra} $\B(\R^n)$ is the smallest $\sigma$-algebra on $\R^n$ that contains every open subset of $\R^n$. Its elements are the \emph{Borel sets}. For $n=1$ we write $\B(\R)$.
+\end{definition}
+
+The smallest such $\sigma$-algebra exists: it is the intersection of all $\sigma$-algebras on $\R^n$ that contain the open sets.
 
 \begin{definition}[Probability measure]
 Let $\F$ be a $\sigma$-algebra on $\Omega$. A \emph{probability measure} on $\F$ is a function $\Prob:\F\to[0,1]$ such that
@@ -28,7 +32,7 @@ A \emph{probability space} is a triple $(\Omega,\F,\Prob)$, where $\Omega$ is a 
 One probability space is fixed throughout the book. Every random object below is a function on $\Omega$.
 
 \begin{definition}[Random vector]
-A \emph{random vector} is a measurable map $x:\Omega\to\R^n$, that is, $x^{-1}(A)\in\F$ for every Borel set $A\subseteq\R^n$. For $n=1$ it is a \emph{random variable}. The \emph{distribution} of $x$ is the probability measure $A\mapsto\Prob(x\in A)$ on $\R^n$.
+A \emph{random vector} is a measurable map $x:\Omega\to\R^n$, that is, $x^{-1}(A)\in\F$ for every $A\in\B(\R^n)$. For $n=1$ it is a \emph{random variable}. The \emph{distribution} of $x$ is the probability measure $A\mapsto\Prob(x\in A)$ on $\R^n$.
 \end{definition}
 
 We follow \cite{Sarkka2013} and use one letter for a random vector and for the dummy variable of its density. Context always settles which is meant.
@@ -38,7 +42,7 @@ A random vector $x$ in $\R^n$ has \emph{density} $p:\R^n\to[0,\infty)$ if
 \begin{equation*}
   \Prob(x\in A)=\int_A p(x)\,\dd x
 \end{equation*}
-for every Borel set $A\subseteq\R^n$.
+for every $A\in\B(\R^n)$.
 \end{definition}
 
 \begin{standing}
