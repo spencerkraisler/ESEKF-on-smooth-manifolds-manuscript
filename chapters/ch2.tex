@@ -143,12 +143,6 @@ The vector $z_k$ is the \emph{innovation}, $S_k$ is its covariance given $y_{1:k
 \Cref{lem:cond} gives the mean $\hat x_k^-+P_k^-H_k\T S_k^{-1}(y_k-H_k\hat x_k^-)=\hat x_k^-+K_kz_k$ and the covariance $P_k^--P_k^-H_k\T S_k^{-1}H_kP_k^-=P_k^--K_kS_kK_k\T$.
 \end{proof}
 
-In components, with indices $i,j$ on $\R^n$ and $a,b$ on $\R^d$,
-\begin{equation*}
-  S_k^{ab}=(H_k)^a{}_i\,(P_k^-)^{ij}\,(H_k)^b{}_j+R_k^{ab},\qquad (K_k)^i{}_a=(P_k^-)^{ij}\,(H_k)^b{}_j\,(S_k^{-1})_{ba},
-\end{equation*}
-summed over repeated indices. The gain maps an innovation, with an upper index $a$, to a correction of the state, with an upper index $i$.
-
 \begin{example}[Kalman filter for the random walk]\label{ex:rw-kf}
 The random walk of \cref{ex:rw} observed in noise is the scalar model
 \begin{equation*}
@@ -173,7 +167,7 @@ The estimate moves toward each output by the fraction $K_k\in(0,1)$. \Cref{fig:r
 In the additive Gaussian model with nonlinear $f$ or $h$, the densities in \cref{thm:bayes-filter} are not Gaussian, and the integrals have no closed form. The extended Kalman filter replaces each nonlinear map by its first-order Taylor polynomial at the current estimate, and then applies the Kalman filter.
 
 \begin{definition}[Linearized Gaussian approximation {\cite[Alg.~5.1]{Sarkka2013}}]\label{def:lin}
-Let $x\sim\N(m,P)$ in $\R^n$, let $q\sim\N(0,Q)$ in $\R^d$ be independent of $x$, and let $g:\R^n\to\R^d$ be differentiable at $m$, with Jacobian matrix $G$ at $m$, the $d\times n$ matrix with entries $\partial g^a/\partial x^i$ at $m$ in row $a$ and column $i$. The \emph{linearized Gaussian approximation} of $y=g(x)+q$ replaces $g(x)$ by its first-order Taylor polynomial $g(m)+G(x-m)$.
+Let $x\sim\N(m,P)$ in $\R^n$, let $q\sim\N(0,Q)$ in $\R^d$ be independent of $x$, and let $g:\R^n\to\R^d$ be differentiable at $m$, with Jacobian matrix $G$ at $m$. The \emph{linearized Gaussian approximation} of $y=g(x)+q$ replaces $g(x)$ by its first-order Taylor polynomial $g(m)+G(x-m)$.
 \end{definition}
 
 With the replacement, $p(y\given x)=\N(y\given Gx+g(m)-Gm,\,Q)$, and \cref{lem:joint} gives

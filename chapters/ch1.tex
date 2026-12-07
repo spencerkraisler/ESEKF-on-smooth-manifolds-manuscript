@@ -137,7 +137,7 @@ The \emph{mean} of a random vector $x$ in $\R^n$ is $m=\E[x]\in\R^n$. Its \emph{
 that is, $P=\E[(x-m)(x-m)\T]$.
 \end{definition}
 
-A covariance is symmetric and positive semidefinite, since $v\T Pv=\E[(v\T(x-m))^2]\ge0$ for every $v\in\R^n$. Both indices of $P^{ij}$ are upper, because both factors are components of the vector $x-m$.
+A covariance is symmetric and positive semidefinite, since $v\T Pv=\E[(v\T(x-m))^2]\ge0$ for every $v\in\R^n$.
 
 \begin{definition}[Gaussian random vector]
 Let $m\in\R^n$ and let $P$ be a symmetric positive definite $n\times n$ matrix. The \emph{Gaussian density} on $\R^n$ with mean $m$ and covariance $P$ is
@@ -147,7 +147,7 @@ Let $m\in\R^n$ and let $P$ be a symmetric positive definite $n\times n$ matrix. 
 A random vector with this density is \emph{Gaussian}, written $x\sim\N(m,P)$.
 \end{definition}
 
-For $n=1$ this is the Gaussian density of \cref{sec:rv}. The inverse $P^{-1}$ carries two lower indices, so that the exponent is the number $(P^{-1})_{ij}(x^i-m^i)(x^j-m^j)$, summed over $i$ and $j$. The identity matrix of size $n$ is $I_n$.
+For $n=1$ this is the Gaussian density of \cref{sec:rv}. The identity matrix of size $n$ is $I_n$.
 
 \begin{example}[Noisy angle]\label{ex:angle}
 An angle $\theta\in\R$ has prior $p(\theta)=\N(\theta\given m,P)$. It is observed through the random vector
