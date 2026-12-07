@@ -26,7 +26,7 @@ def gauss(x, m, P):
     return np.exp(-0.5 * (x - m) ** 2 / P) / np.sqrt(2 * np.pi * P)
 
 
-# ---- Theorem (Kalman filter): check against a grid Bayes filter on the random walk
+# ---- Example (KF for the random walk) + check against a grid Bayes filter
 x0h, P0, Q, R, K = 0.0, 1.0, 0.05, 0.5, 60
 x = x0h + np.sqrt(P0) * rng.standard_normal()
 xs, ys = [], []
@@ -55,6 +55,15 @@ for k, y in enumerate(ys):
     err = max(err, abs(mg - ms[k]), abs(Pg - Ps[k]))
 print('KF vs grid Bayes filter: max |difference| in mean/variance = %.2e' % err)
 assert err < 1e-6
+kk = np.arange(1, K + 1)
+fig, ax = plt.subplots(figsize=(6.3, 2.4))
+ax.fill_between(kk, ms - 3 * np.sqrt(Ps), ms + 3 * np.sqrt(Ps), color='tab:blue', alpha=0.2, lw=0)
+ax.plot(kk, xs, 'k', label=r'state $x_k$')
+ax.plot(kk, ys, '.', color='0.5', ms=3, label=r'output $y_k$')
+ax.plot(kk, ms, color='tab:blue', label=r'estimate $\hat x_k$')
+ax.set_xlabel(r'step $k$'); ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False)
+fig.tight_layout(); fig.savefig(os.path.join(FIG, 'fig_rw_kf.pdf'))
+
 # ---- Linearized Gaussian approximation of g(theta) = (cos, sin)
 m = 0.8
 G = np.array([-np.sin(m), np.cos(m)])
