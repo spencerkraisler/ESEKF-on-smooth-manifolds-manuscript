@@ -73,8 +73,8 @@ The \emph{predicted covariance} $P_k^-$ and the \emph{filtered covariance} $P_k$
 
 Each estimate is a function of the outputs, so it is a random vector. By \cref{thm:mmse}, $\hat x_k$ is the estimate of $x_k$ from $y_{1:k}$ with the least mean-square error.
 
-\begin{standing}
-The hidden Markov model is
+\begin{definition}[Additive Gaussian model]\label{def:agm}
+The \emph{additive Gaussian model} is the hidden Markov model
 \begin{equation}\label{eq:model}
   x_k=f(x_{k-1})+q_{k-1},\qquad y_k=h(x_k)+r_k,
 \end{equation}
@@ -82,11 +82,11 @@ with continuous $f:\R^n\to\R^n$ and $h:\R^n\to\R^d$, and with $x_0\sim\N(\hat x_
 \begin{equation*}
   p(x_k\given x_{k-1})=\N\bigl(x_k\given f(x_{k-1}),Q_{k-1}\bigr),\qquad p(y_k\given x_k)=\N\bigl(y_k\given h(x_k),R_k\bigr).
 \end{equation*}
-\end{standing}
+\end{definition}
 
 \section{The Kalman filter}\label{sec:kf}
 
-In this section the model is linear:
+In this section the model is the additive Gaussian model with linear $f$ and $h$:
 \begin{equation}\label{eq:linear}
   x_k=A_{k-1}x_{k-1}+q_{k-1},\qquad y_k=H_kx_k+r_k,
 \end{equation}
@@ -132,7 +132,7 @@ with parameters given by the following recursion.
 The vector $z_k$ is the \emph{innovation}, $S_k$ is its covariance given $y_{1:k-1}$, and $K_k$ is the \emph{gain}.
 
 \begin{proof}
-\emph{Initialization.} By the standing assumption, $p(x_0)=\N(x_0\given\hat x_0,P_0)$. We proceed by induction on $k$. Assume $p(x_{k-1}\given y_{1:k-1})=\N(x_{k-1}\given\hat x_{k-1},P_{k-1})$. Every density below is conditioned on $y_{1:k-1}$.
+\emph{Initialization.} By \cref{def:agm}, $p(x_0)=\N(x_0\given\hat x_0,P_0)$. We proceed by induction on $k$. Assume $p(x_{k-1}\given y_{1:k-1})=\N(x_{k-1}\given\hat x_{k-1},P_{k-1})$. Every density below is conditioned on $y_{1:k-1}$.
 
 \emph{Prediction.} The transition density is $\N(x_k\given A_{k-1}x_{k-1},Q_{k-1})$. \Cref{lem:joint} with $H=A_{k-1}$, $u=0$, $R=Q_{k-1}$, followed by \cref{lem:cond}, gives $x_k\sim\N(A_{k-1}\hat x_{k-1},\,A_{k-1}P_{k-1}A_{k-1}\T+Q_{k-1})$. This is \cref{eq:kf-predict}.
 
@@ -170,7 +170,7 @@ The estimate moves toward each output by the fraction $K_k\in(0,1)$. \Cref{fig:r
 
 \section{The extended Kalman filter}\label{sec:ekf}
 
-When $f$ or $h$ is nonlinear, the densities in \cref{thm:bayes-filter} are not Gaussian, and the integrals have no closed form. The extended Kalman filter replaces each nonlinear map by its first-order Taylor polynomial at the current estimate, and then applies the Kalman filter.
+In the additive Gaussian model with nonlinear $f$ or $h$, the densities in \cref{thm:bayes-filter} are not Gaussian, and the integrals have no closed form. The extended Kalman filter replaces each nonlinear map by its first-order Taylor polynomial at the current estimate, and then applies the Kalman filter.
 
 \begin{definition}[Jacobian matrix]
 Let $g:\R^n\to\R^d$ be differentiable at $m$. Its \emph{Jacobian matrix} at $m$ is the $d\times n$ matrix with entries
