@@ -172,16 +172,8 @@ The estimate moves toward each output by the fraction $K_k\in(0,1)$. \Cref{fig:r
 
 In the additive Gaussian model with nonlinear $f$ or $h$, the densities in \cref{thm:bayes-filter} are not Gaussian, and the integrals have no closed form. The extended Kalman filter replaces each nonlinear map by its first-order Taylor polynomial at the current estimate, and then applies the Kalman filter.
 
-\begin{definition}[Jacobian matrix]
-Let $g:\R^n\to\R^d$ be differentiable at $m$. Its \emph{Jacobian matrix} at $m$ is the $d\times n$ matrix with entries
-\begin{equation*}
-  \frac{\partial g^a}{\partial x^i}(m),\qquad a=1,\dots,d,\quad i=1,\dots,n,
-\end{equation*}
-row $a$ and column $i$.
-\end{definition}
-
 \begin{definition}[Linearized Gaussian approximation {\cite[Alg.~5.1]{Sarkka2013}}]\label{def:lin}
-Let $x\sim\N(m,P)$ in $\R^n$, let $q\sim\N(0,Q)$ in $\R^d$ be independent of $x$, and let $g:\R^n\to\R^d$ be differentiable at $m$, with Jacobian matrix $G$ at $m$. The \emph{linearized Gaussian approximation} of $y=g(x)+q$ replaces $g(x)$ by its first-order Taylor polynomial $g(m)+G(x-m)$.
+Let $x\sim\N(m,P)$ in $\R^n$, let $q\sim\N(0,Q)$ in $\R^d$ be independent of $x$, and let $g:\R^n\to\R^d$ be differentiable at $m$, with Jacobian matrix $G$ at $m$, the $d\times n$ matrix with entries $\partial g^a/\partial x^i$ at $m$ in row $a$ and column $i$. The \emph{linearized Gaussian approximation} of $y=g(x)+q$ replaces $g(x)$ by its first-order Taylor polynomial $g(m)+G(x-m)$.
 \end{definition}
 
 With the replacement, $p(y\given x)=\N(y\given Gx+g(m)-Gm,\,Q)$, and \cref{lem:joint} gives
