@@ -68,25 +68,15 @@ The \emph{predicted covariance} $P_k^-$ and the \emph{filtered covariance} $P_k$
 
 Each estimate is a function of the outputs, so it is a random vector. By \cref{thm:mmse}, $\hat x_k$ is the estimate of $x_k$ from $y_{1:k}$ with the least mean-square error.
 
-All the models in this book have the following form.
-
-\begin{proposition}[Additive Gaussian noise]\label{prop:additive}
-Let $f:\R^n\to\R^n$ and $h:\R^n\to\R^d$ be continuous. Let $x_0$, $q_0,q_1,\dots$ and $r_1,r_2,\dots$ be independent, with $q_{k-1}\sim\N(0,Q_{k-1})$ and $r_k\sim\N(0,R_k)$. Then
+\begin{standing}
+The hidden Markov model is
 \begin{equation}\label{eq:model}
-  x_k=f(x_{k-1})+q_{k-1},\qquad y_k=h(x_k)+r_k
+  x_k=f(x_{k-1})+q_{k-1},\qquad y_k=h(x_k)+r_k,
 \end{equation}
-is a hidden Markov model with transition and output densities
+with continuous $f:\R^n\to\R^n$ and $h:\R^n\to\R^d$, and with $x_0\sim\N(\hat x_0,P_0)$, $q_{k-1}\sim\N(0,Q_{k-1})$ and $r_k\sim\N(0,R_k)$ all independent. The matrices $P_0$, $Q_{k-1}$, $R_k$ are positive definite. The transition and output densities are
 \begin{equation*}
   p(x_k\given x_{k-1})=\N\bigl(x_k\given f(x_{k-1}),Q_{k-1}\bigr),\qquad p(y_k\given x_k)=\N\bigl(y_k\given h(x_k),R_k\bigr).
 \end{equation*}
-\end{proposition}
-
-\begin{proof}
-The vectors $x_{0:k-1}$ and $y_{1:k-1}$ are functions of $x_0,q_{0:k-2},r_{1:k-1}$, so they are independent of $q_{k-1}$. Fix them. Then $x_k$ is the constant $f(x_{k-1})$ plus $q_{k-1}$, which gives \cref{eq:hmm-markov} with the stated transition density. Likewise $x_{0:k}$ and $y_{1:k-1}$ are independent of $r_k$, and fixing them gives \cref{eq:hmm-output}.
-\end{proof}
-
-\begin{standing}
-The model is \cref{eq:model}, with $x_0\sim\N(\hat x_0,P_0)$, and $P_0$, $Q_{k-1}$, $R_k$ positive definite.
 \end{standing}
 
 \section{The Kalman filter}\label{sec:kf}
