@@ -86,26 +86,11 @@ with continuous $f:\R^n\to\R^n$ and $h:\R^n\to\R^d$, and with $x_0\sim\N(\hat x_
 
 \section{The Kalman filter}\label{sec:kf}
 
-In this section the model is the additive Gaussian model with linear $f$ and $h$:
+When $f$ and $h$ are linear, the additive Gaussian model is
 \begin{equation}\label{eq:linear}
   x_k=A_{k-1}x_{k-1}+q_{k-1},\qquad y_k=H_kx_k+r_k,
 \end{equation}
-with $A_{k-1}$ an $n\times n$ matrix and $H_k$ a $d\times n$ matrix. The filter rests on two facts about Gaussian vectors, which we state without proof.
-
-\begin{lemma}[Joint Gaussian {\cite[Lemma~A.1]{Sarkka2013}}]\label{lem:joint}
-If $x\sim\N(m,P)$ in $\R^n$ and $p(y\given x)=\N(y\given Hx+u,R)$ in $\R^d$, then
-\begin{equation*}
-  \begin{bmatrix}x\\y\end{bmatrix}\sim\N\left(\begin{bmatrix}m\\Hm+u\end{bmatrix},\begin{bmatrix}P&PH\T\\HP&HPH\T+R\end{bmatrix}\right).
-\end{equation*}
-\end{lemma}
-
-\begin{lemma}[Conditional Gaussian {\cite[Lemma~A.2]{Sarkka2013}}]\label{lem:cond}
-If
-\begin{equation*}
-  \begin{bmatrix}x\\y\end{bmatrix}\sim\N\left(\begin{bmatrix}a\\b\end{bmatrix},\begin{bmatrix}A&C\\C\T&B\end{bmatrix}\right),
-\end{equation*}
-then $y\sim\N(b,B)$ and $p(x\given y)=\N\bigl(x\given a+CB^{-1}(y-b),\;A-CB^{-1}C\T\bigr)$.
-\end{lemma}
+with $A_{k-1}$ an $n\times n$ matrix and $H_k$ a $d\times n$ matrix. The predicted and filtering densities are then exactly Gaussian, and the Bayesian filtering equations reduce to a recursion for their means and covariances.
 
 \begin{theorem}[Kalman filter {\cite[Thm.~4.2]{Sarkka2013}}]\label{thm:kf}
 For the linear model \cref{eq:linear}, the predicted and filtering densities are Gaussian,
@@ -131,40 +116,26 @@ with parameters given by the following recursion.
 
 The vector $z_k$ is the \emph{innovation}, $S_k$ is its covariance given $y_{1:k-1}$, and $K_k$ is the \emph{gain}.
 
-\begin{proof}
-\emph{Initialization.} By \cref{def:agm}, $p(x_0)=\N(x_0\given\hat x_0,P_0)$. We proceed by induction on $k$. Assume $p(x_{k-1}\given y_{1:k-1})=\N(x_{k-1}\given\hat x_{k-1},P_{k-1})$. Every density below is conditioned on $y_{1:k-1}$.
-
-\emph{Prediction.} The transition density is $\N(x_k\given A_{k-1}x_{k-1},Q_{k-1})$. \Cref{lem:joint} with $H=A_{k-1}$, $u=0$, $R=Q_{k-1}$, followed by \cref{lem:cond}, gives $x_k\sim\N(A_{k-1}\hat x_{k-1},\,A_{k-1}P_{k-1}A_{k-1}\T+Q_{k-1})$. This is \cref{eq:kf-predict}.
-
-\emph{Update.} The output density is $\N(y_k\given H_kx_k,R_k)$. \Cref{lem:joint} gives
-\begin{equation*}
-  \begin{bmatrix}x_k\\y_k\end{bmatrix}\sim\N\left(\begin{bmatrix}\hat x_k^-\\H_k\hat x_k^-\end{bmatrix},\begin{bmatrix}P_k^-&P_k^-H_k\T\\H_kP_k^-&S_k\end{bmatrix}\right).
-\end{equation*}
-\Cref{lem:cond} gives the mean $\hat x_k^-+P_k^-H_k\T S_k^{-1}(y_k-H_k\hat x_k^-)=\hat x_k^-+K_kz_k$ and the covariance $P_k^--P_k^-H_k\T S_k^{-1}H_kP_k^-=P_k^--K_kS_kK_k\T$.
-\end{proof}
-
-\begin{example}[Kalman filter for the random walk]\label{ex:rw-kf}
-The random walk of \cref{ex:rw} observed in noise is the scalar model
-\begin{equation*}
-  x_k=x_{k-1}+q_{k-1},\qquad y_k=x_k+r_k,
-\end{equation*}
-with $A_{k-1}=H_k=1$, $Q_{k-1}=Q$ and $R_k=R$. The Kalman filter is
-\begin{equation*}
-  \hat x_k^-=\hat x_{k-1},\quad P_k^-=P_{k-1}+Q,\quad K_k=\frac{P_k^-}{P_k^-+R},\quad \hat x_k=\hat x_k^-+K_k(y_k-\hat x_k^-),\quad P_k=\frac{P_k^-R}{P_k^-+R}.
-\end{equation*}
-The estimate moves toward each output by the fraction $K_k\in(0,1)$. \Cref{fig:rw-kf} shows one realization.
-\end{example}
-
-\begin{figure}[ht]
-  \centering
-  \includegraphics[width=\textwidth]{figs/fig_rw_kf.pdf}
-  \caption{The Kalman filter for the random walk, \cref{ex:rw-kf}, with $\hat x_0=0$, $P_0=1$, $Q=0.05$, $R=0.5$. The shaded band is $\hat x_k\pm3P_k^{1/2}$. A grid-based evaluation of \cref{eq:predict,eq:update} gives the same means and variances to within $10^{-6}$.}
-  \label{fig:rw-kf}
-\end{figure}
-
 \section{The extended Kalman filter}\label{sec:ekf}
 
 In the additive Gaussian model with nonlinear $f$ or $h$, the densities in \cref{thm:bayes-filter} are not Gaussian, and the integrals have no closed form. The extended Kalman filter replaces each nonlinear map by its first-order Taylor polynomial at the current estimate, and then applies the Kalman filter.
+
+The extended Kalman filter uses two facts about Gaussian vectors, which we state without proof.
+
+\begin{lemma}[Joint Gaussian {\cite[Lemma~A.1]{Sarkka2013}}]\label{lem:joint}
+If $x\sim\N(m,P)$ in $\R^n$ and $p(y\given x)=\N(y\given Hx+u,R)$ in $\R^d$, then
+\begin{equation*}
+  \begin{bmatrix}x\\y\end{bmatrix}\sim\N\left(\begin{bmatrix}m\\Hm+u\end{bmatrix},\begin{bmatrix}P&PH\T\\HP&HPH\T+R\end{bmatrix}\right).
+\end{equation*}
+\end{lemma}
+
+\begin{lemma}[Conditional Gaussian {\cite[Lemma~A.2]{Sarkka2013}}]\label{lem:cond}
+If
+\begin{equation*}
+  \begin{bmatrix}x\\y\end{bmatrix}\sim\N\left(\begin{bmatrix}a\\b\end{bmatrix},\begin{bmatrix}A&C\\C\T&B\end{bmatrix}\right),
+\end{equation*}
+then $y\sim\N(b,B)$ and $p(x\given y)=\N\bigl(x\given a+CB^{-1}(y-b),\;A-CB^{-1}C\T\bigr)$.
+\end{lemma}
 
 \begin{definition}[Linearized Gaussian approximation {\cite[Alg.~5.1]{Sarkka2013}}]\label{def:lin}
 Let $x\sim\N(m,P)$ in $\R^n$, let $q\sim\N(0,Q)$ in $\R^d$ be independent of $x$, and let $g:\R^n\to\R^d$ be differentiable at $m$, with Jacobian matrix $G$ at $m$. The \emph{linearized Gaussian approximation} of $y=g(x)+q$ replaces $g(x)$ by its first-order Taylor polynomial $g(m)+G(x-m)$.
@@ -187,7 +158,7 @@ Applying \cref{def:lin} to $f$ in the prediction and to $h$ in the update, with 
 \begin{equation*}
   A_{k-1}=\text{Jacobian matrix of $f$ at $\hat x_{k-1}$},\qquad H_k=\text{Jacobian matrix of $h$ at $\hat x_k^-$},
 \end{equation*}
-and then repeating the proof of \cref{thm:kf}, gives the filter.
+gives Gaussian approximations of the joint densities of $(x_{k-1},x_k)$ and of $(x_k,y_k)$. Taking the marginal of $x_k$ in the first, and conditioning on $y_k$ in the second with \cref{lem:cond}, gives the filter.
 
 \begin{definition}[Extended Kalman filter {\cite[Alg.~5.4]{Sarkka2013}}]\label{def:ekf}
 The \emph{extended Kalman filter} is the following recursion.
