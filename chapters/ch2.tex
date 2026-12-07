@@ -43,11 +43,18 @@ The \emph{predicted density} at step $k$ is $p(x_k\given y_{1:k-1})$. The \emph{
 \end{definition}
 
 \begin{theorem}[Bayesian filtering equations {\cite[Thm.~4.1]{Sarkka2013}}]\label{thm:bayes-filter}
-For a hidden Markov model and every $k\ge1$,
-\begin{align}
-  p(x_k\given y_{1:k-1})&=\int_{\R^n}p(x_k\given x_{k-1})\,p(x_{k-1}\given y_{1:k-1})\,\dd x_{k-1},\label{eq:predict}\\
-  p(x_k\given y_{1:k})&=\frac{p(y_k\given x_k)\,p(x_k\given y_{1:k-1})}{\int_{\R^n}p(y_k\given x_k)\,p(x_k\given y_{1:k-1})\,\dd x_k}.\label{eq:update}
-\end{align}
+For a hidden Markov model, the predicted and filtering densities are given by the following recursion.
+\begin{description}[leftmargin=1.5em,style=nextline]
+  \item[Initialization.] The recursion starts from the density $p(x_0)$.
+  \item[Prediction.] For $k\ge1$,
+  \begin{equation}\label{eq:predict}
+    p(x_k\given y_{1:k-1})=\int_{\R^n}p(x_k\given x_{k-1})\,p(x_{k-1}\given y_{1:k-1})\,\dd x_{k-1}.
+  \end{equation}
+  \item[Update.] For $k\ge1$,
+  \begin{equation}\label{eq:update}
+    p(x_k\given y_{1:k})=\frac{p(y_k\given x_k)\,p(x_k\given y_{1:k-1})}{\int_{\R^n}p(y_k\given x_k)\,p(x_k\given y_{1:k-1})\,\dd x_k}.
+  \end{equation}
+\end{description}
 \end{theorem}
 
 \begin{proof}
@@ -55,8 +62,6 @@ For a hidden Markov model and every $k\ge1$,
 
 \emph{Update.} Apply Bayes' rule, \cref{prop:bayes}, to $x_k$ and $y_k$, with every density conditioned on $y_{1:k-1}$. The likelihood is $p(y_k\given x_k,y_{1:k-1})$. By \cref{eq:hmm-output}, after marginalizing $x_{0:k-1}$, it equals $p(y_k\given x_k)$.
 \end{proof}
-
-Starting from the density $p(x_0)$, the two equations alternate: \cref{eq:predict} moves the density forward through the dynamics, and \cref{eq:update} corrects it with the new output.
 
 \begin{definition}[Estimates and covariances]
 The \emph{predicted estimate} and the \emph{filtered estimate} are the conditional means
@@ -107,19 +112,27 @@ For the linear model \cref{eq:linear}, the predicted and filtering densities are
 \begin{equation*}
   p(x_k\given y_{1:k-1})=\N(x_k\given\hat x_k^-,P_k^-),\qquad p(x_k\given y_{1:k})=\N(x_k\given\hat x_k,P_k),
 \end{equation*}
-and their parameters satisfy the recursion
-\begin{align}
-  \hat x_k^-&=A_{k-1}\hat x_{k-1}, & P_k^-&=A_{k-1}P_{k-1}A_{k-1}\T+Q_{k-1},\label{eq:kf-predict}\\[0.3em]
-  z_k&=y_k-H_k\hat x_k^-, & S_k&=H_kP_k^-H_k\T+R_k,\notag\\
-  K_k&=P_k^-H_k\T S_k^{-1}, & \hat x_k&=\hat x_k^-+K_kz_k,\label{eq:kf-update}\\
-  & & P_k&=P_k^--K_kS_kK_k\T.\notag
-\end{align}
+with parameters given by the following recursion.
+\begin{description}[leftmargin=1.5em,style=nextline]
+  \item[Initialization.] The recursion starts from $\hat x_0$ and $P_0$.
+  \item[Prediction.] For $k\ge1$,
+  \begin{equation}\label{eq:kf-predict}
+    \hat x_k^-=A_{k-1}\hat x_{k-1},\qquad P_k^-=A_{k-1}P_{k-1}A_{k-1}\T+Q_{k-1}.
+  \end{equation}
+  \item[Update.] For $k\ge1$,
+  \begin{equation}\label{eq:kf-update}
+  \begin{aligned}
+    z_k&=y_k-H_k\hat x_k^-, & S_k&=H_kP_k^-H_k\T+R_k, & K_k&=P_k^-H_k\T S_k^{-1},\\
+    \hat x_k&=\hat x_k^-+K_kz_k, & P_k&=P_k^--K_kS_kK_k\T.
+  \end{aligned}
+  \end{equation}
+\end{description}
 \end{theorem}
 
 The vector $z_k$ is the \emph{innovation}, $S_k$ is its covariance given $y_{1:k-1}$, and $K_k$ is the \emph{gain}.
 
 \begin{proof}
-By induction on $k$. The case $k=0$ is the standing assumption. Assume $p(x_{k-1}\given y_{1:k-1})=\N(x_{k-1}\given\hat x_{k-1},P_{k-1})$. Every density below is conditioned on $y_{1:k-1}$.
+\emph{Initialization.} By the standing assumption, $p(x_0)=\N(x_0\given\hat x_0,P_0)$. We proceed by induction on $k$. Assume $p(x_{k-1}\given y_{1:k-1})=\N(x_{k-1}\given\hat x_{k-1},P_{k-1})$. Every density below is conditioned on $y_{1:k-1}$.
 
 \emph{Prediction.} The transition density is $\N(x_k\given A_{k-1}x_{k-1},Q_{k-1})$. \Cref{lem:joint} with $H=A_{k-1}$, $u=0$, $R=Q_{k-1}$, followed by \cref{lem:cond}, gives $x_k\sim\N(A_{k-1}\hat x_{k-1},\,A_{k-1}P_{k-1}A_{k-1}\T+Q_{k-1})$. This is \cref{eq:kf-predict}.
 
@@ -191,13 +204,21 @@ Applying \cref{def:lin} to $f$ in the prediction and to $h$ in the update, with 
 and then repeating the proof of \cref{thm:kf}, gives the filter.
 
 \begin{definition}[Extended Kalman filter {\cite[Alg.~5.4]{Sarkka2013}}]\label{def:ekf}
-Starting from $\hat x_0$ and $P_0$, the \emph{extended Kalman filter} computes, for $k\ge1$,
-\begin{align}
-  \hat x_k^-&=f(\hat x_{k-1}), & P_k^-&=A_{k-1}P_{k-1}A_{k-1}\T+Q_{k-1},\label{eq:ekf-predict}\\[0.3em]
-  z_k&=y_k-h(\hat x_k^-), & S_k&=H_kP_k^-H_k\T+R_k,\notag\\
-  K_k&=P_k^-H_k\T S_k^{-1}, & \hat x_k&=\hat x_k^-+K_kz_k,\label{eq:ekf-update}\\
-  & & P_k&=P_k^--K_kS_kK_k\T.\notag
-\end{align}
+The \emph{extended Kalman filter} is the following recursion.
+\begin{description}[leftmargin=1.5em,style=nextline]
+  \item[Initialization.] The recursion starts from $\hat x_0$ and $P_0$.
+  \item[Prediction.] For $k\ge1$,
+  \begin{equation}\label{eq:ekf-predict}
+    \hat x_k^-=f(\hat x_{k-1}),\qquad P_k^-=A_{k-1}P_{k-1}A_{k-1}\T+Q_{k-1}.
+  \end{equation}
+  \item[Update.] For $k\ge1$,
+  \begin{equation}\label{eq:ekf-update}
+  \begin{aligned}
+    z_k&=y_k-h(\hat x_k^-), & S_k&=H_kP_k^-H_k\T+R_k, & K_k&=P_k^-H_k\T S_k^{-1},\\
+    \hat x_k&=\hat x_k^-+K_kz_k, & P_k&=P_k^--K_kS_kK_k\T.
+  \end{aligned}
+  \end{equation}
+\end{description}
 \end{definition}
 
 The extended Kalman filter approximates the filtering density by $\N(x_k\given\hat x_k,P_k)$. Its $\hat x_k$ and $P_k$ are the outputs of the recursion, not the exact conditional mean and covariance. We keep the same symbols for them. For a linear model, the Jacobian matrices are $A_{k-1}$ and $H_k$ themselves, and the extended Kalman filter is the Kalman filter.
