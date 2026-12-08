@@ -216,20 +216,12 @@ The \emph{extended Kalman filter} is the following recursion.
 \end{description}
 \end{definition}
 
-With additive noise, $L_{k-1}=I$ and $M_k=I$, and \cref{def:ekf} is \cite[Alg.~5.4]{Sarkka2013}. The derivation repeats the steps of \cref{thm:kf}, with \cref{def:lin} in place of \cref{lem:joint} \cite[\S5.2]{Sarkka2013}.
+The outputs $\hat x_k$ and $P_k$ of the recursion approximate the conditional mean and covariance of $x_k$; we keep the same symbols for them. With additive noise, $L_{k-1}=I$ and $M_k=I$, and \cref{def:ekf} is \cite[Alg.~5.4]{Sarkka2013}. It is derived in \cite[\S5.2]{Sarkka2013}: \cref{def:lin} replaces the joint density of $x_{k-1}$ and $x_k$ by a Gaussian, whose marginal is the prediction, and the joint density of $x_k$ and $y_k$ by a Gaussian, whose conditional given $y_k$ is the update, both by \cref{lem:cond}.
 
-\begin{proof}[Derivation of \cref{def:ekf}]
-\emph{Initialization.} By \cref{def:agm}, $p(x_0)=\N(x_0\given\hat x_0,P_0)$ exactly.
-
-\emph{Prediction.} Assume $p(x_{k-1}\given y_{1:k-1})\approx\N(x_{k-1}\given\hat x_{k-1},P_{k-1})$. Given $y_{1:k-1}$, the state $x_k=f(x_{k-1},q_{k-1})$ is a function of $x_{k-1}$ and the independent noise $q_{k-1}$. Apply \cref{def:lin} with $g=f$, $m=\hat x_{k-1}$, $P=P_{k-1}$, $G_x=A_{k-1}$, $G_q=L_{k-1}$ and $Q=Q_{k-1}$. It gives $\mu=f(\hat x_{k-1},0)$ and $S=A_{k-1}P_{k-1}A_{k-1}\T+L_{k-1}Q_{k-1}L_{k-1}\T$. The predicted density \cref{eq:predict} is the marginal of $x_k$, which by \cref{lem:cond} is $\N(x_k\given\mu,S)$. So $\hat x_k^-=\mu$ and $P_k^-=S$, which is \cref{eq:ekf-predict}.
-
-\emph{Update.} Given $y_{1:k-1}$, the output $y_k=h(x_k,r_k)$ is a function of $x_k\sim\N(\hat x_k^-,P_k^-)$ and the independent noise $r_k$. Apply \cref{def:lin} with $g=h$, $m=\hat x_k^-$, $P=P_k^-$, $G_x=H_k$, $G_q=M_k$ and $Q=R_k$. It gives $\mu=h(\hat x_k^-,0)$, $S=S_k$ and $C=P_k^-H_k\T$. The filtering density \cref{eq:update} is the conditional density of $x_k$ given $y_k$. By \cref{lem:cond} it is Gaussian with mean $m+CS^{-1}(y_k-\mu)=\hat x_k^-+K_kz_k$ and covariance $P-CS^{-1}C\T=P_k^--K_kS_kK_k\T$, since $K_k=CS^{-1}$ and $z_k=y_k-\mu$. This is \cref{eq:ekf-update}.
-\end{proof}
-
-The outputs $\hat x_k$ and $P_k$ of the recursion approximate the conditional mean and covariance of $x_k$; we keep the same symbols for them. For linear $f$ and $h$ with additive noise the Taylor polynomials are exact, and the extended Kalman filter is the Kalman filter, \cref{thm:kf}.
+For linear $f$ and $h$ with additive noise the Taylor polynomials are exact, and the extended Kalman filter is the Kalman filter, \cref{thm:kf}.
 
 \begin{remark}[Linear structure in the extended Kalman filter]\label{rem:linear}
-The derivation uses four operations of the vector space $\R^n$:
+The extended Kalman filter uses four operations of the vector space $\R^n$:
 \begin{enumerate}[label=(\roman*)]
   \item the deviation $x-m$ of a random vector from its mean;
   \item the Taylor polynomial \cref{eq:taylor}, which adds a vector to the point $g(m,0)$;
