@@ -62,7 +62,10 @@ The \emph{predicted estimate} and the \emph{filtered estimate} are the condition
 \begin{equation*}
   \hat x_k^-=\E[x_k\given y_{1:k-1}],\qquad \hat x_k=\E[x_k\given y_{1:k}].
 \end{equation*}
-The \emph{predicted covariance} $P_k^-$ and the \emph{filtered covariance} $P_k$ are the covariances of the predicted and filtering densities.
+The \emph{predicted covariance} and the \emph{filtered covariance} are the conditional covariances
+\begin{equation*}
+  P_k^-=\Cov(x_k\given y_{1:k-1}),\qquad P_k=\Cov(x_k\given y_{1:k}).
+\end{equation*}
 \end{definition}
 
 Each estimate is a function of the outputs, so it is a random vector. By \cref{thm:mmse}, $\hat x_k$ is the estimate of $x_k$ from $y_{1:k}$ with the least mean-square error.

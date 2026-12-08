@@ -118,8 +118,11 @@ A \emph{random vector} in $\R^n$ is a tuple $x=(x^1,\dots,x^n)$ of random variab
 
 Densities, joint densities, marginals, conditional densities, Bayes' rule, expectation, the conditional mean and \cref{thm:mmse} carry over from random variables to random vectors. Integrals over $\R$ become integrals over $\R^n$, and in \cref{thm:mmse} the square becomes the squared Euclidean norm. We use them for random vectors without further comment. The new objects are the covariance matrix and the Gaussian density on $\R^n$.
 
-\begin{definition}[Covariance matrix]
-The \emph{mean} of a random vector $x$ in $\R^n$ is $m=\E[x]\in\R^n$. Its \emph{covariance} is the $n\times n$ matrix $P=\E[(x-m)(x-m)\T]$.
+\begin{definition}[Covariance matrix and conditional covariance]
+The \emph{mean} of a random vector $x$ in $\R^n$ is $m=\E[x]\in\R^n$. Its \emph{covariance} is the $n\times n$ matrix $P=\E[(x-m)(x-m)\T]$. The \emph{conditional covariance} of $x$ given $y$ is the covariance of the conditional density $p(x\given y)$,
+\begin{equation*}
+  \Cov(x\given y)=\E\bigl[(x-\E[x\given y])(x-\E[x\given y])\T\bigm| y\bigr].
+\end{equation*}
 \end{definition}
 
 A covariance is symmetric and positive semidefinite, since $v\T Pv=\E[(v\T(x-m))^2]\ge0$ for every $v\in\R^n$.
