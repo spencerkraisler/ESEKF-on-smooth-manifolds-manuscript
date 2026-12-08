@@ -151,22 +151,15 @@ The estimate moves toward each output by the fraction $K_k\in(0,1)$. \Cref{fig:r
 
 \section{The extended Kalman filter}\label{sec:ekf}
 
-\subsection*{The extended Kalman filter and the Bayesian filtering equations}
+For nonlinear $f$ or $h$, the predicted and filtering densities of \cref{thm:bayes-filter} are not Gaussian and have no closed form. The extended Kalman filter approximates each of them by a Gaussian, built from a first-order Taylor approximation of $f$ and $h$.
 
-For nonlinear $f$ or $h$, the integrals in the Bayesian filtering equations, \cref{thm:bayes-filter}, have no closed form, and the predicted and filtering densities are not Gaussian. The extended Kalman filter replaces each of them by a Gaussian,
+\subsection*{Linear approximation}
+
+Let $x\sim\N(m,P)$ in $\R^n$, and let $y=g(x)$ for a function $g:\R^n\to\R^d$. If $g$ is invertible and differentiable, $y$ has density
 \begin{equation*}
-  p(x_k\given y_{1:k-1})\approx\N(x_k\given\hat x_k^-,P_k^-),\qquad p(x_k\given y_{1:k})\approx\N(x_k\given\hat x_k,P_k).
+  p(y)=\abs{\det J(y)}\,\N\bigl(g^{-1}(y)\given m,P\bigr),
 \end{equation*}
-Under this replacement both steps of \cref{thm:bayes-filter} pose the same problem.
-\begin{description}[leftmargin=1.5em,style=nextline]
-  \item[Prediction.] Given $y_{1:k-1}$, the state $x_k=f(x_{k-1},q_{k-1})$ is a function of the Gaussian vector $x_{k-1}\sim\N(\hat x_{k-1},P_{k-1})$ and the independent noise $q_{k-1}$. The predicted density \cref{eq:predict} is the marginal density of $x_k$ in the joint density of $x_{k-1}$ and $x_k$.
-  \item[Update.] Given $y_{1:k-1}$, the output $y_k=h(x_k,r_k)$ is a function of the Gaussian vector $x_k\sim\N(\hat x_k^-,P_k^-)$ and the independent noise $r_k$. The filtering density \cref{eq:update} is the conditional density of $x_k$ given $y_k$ in the joint density of $x_k$ and $y_k$.
-\end{description}
-In both steps $x\sim\N(m,P)$, $q\sim\N(0,Q)$ is independent of $x$, and $y=g(x,q)$ for a nonlinear function $g$. If the joint density of $x$ and $y$ were Gaussian, \cref{lem:cond} would give its marginals and conditionals in closed form. The extended Kalman filter approximates this joint density by a Gaussian, obtained by replacing $g$ with its first-order Taylor polynomial at $(m,0)$.
-
-\subsection*{Linear approximation of a joint density}
-
-Let $x\sim\N(m,P)$ in $\R^n$, and let $g:\R^n\to\R^d$ be differentiable at $m$ with Jacobian matrix $G$ at $m$. The random vector $y=g(x)$ is not Gaussian unless $g$ is affine. Write $x=m+\delta x$ with $\delta x\sim\N(0,P)$, and keep the first two terms of the Taylor series of $g$ at $m$:
+with $J(y)$ the Jacobian matrix of $g^{-1}$ at $y$. This density is not Gaussian unless $g$ is affine. A Gaussian approximation to it is formed as follows. Let $G$ be the Jacobian matrix of $g$ at $m$. Write $x=m+\delta x$ with $\delta x\sim\N(0,P)$, and keep the first two terms of the Taylor series of $g$ at $m$:
 \begin{equation}\label{eq:taylor}
   g(x)=g(m+\delta x)\approx g(m)+G\,\delta x .
 \end{equation}
@@ -180,7 +173,7 @@ With this mean, the covariance of $g(x)$ and the cross-covariance of $x$ and $g(
   \E\bigl[(x-m)(g(x)-g(m))\T\bigr]&\approx\E\bigl[\delta x\,\delta x\T G\T\bigr]=PG\T.
 \end{align*}
 
-The filter needs the same approximation when $y$ also depends on a noise. Let $q\sim\N(0,Q)$ in $\R^{n_q}$ be independent of $x$, and let $y=g(x,q)$ with $g:\R^n\times\R^{n_q}\to\R^d$ differentiable at $(m,0)$. Let $G_x$ and $G_q$ be the Jacobian matrices of $g$ with respect to $x$ and to $q$ at $(m,0)$. The stacked vector $(x,q)$ is Gaussian with mean $(m,0)$ and covariance $\operatorname{diag}(P,Q)$, and the Jacobian matrix of $g$ with respect to it is $\begin{bmatrix}G_x&G_q\end{bmatrix}$. The computation above, applied to $(x,q)$ in place of $x$, gives
+The filter needs the same approximation when $y$ also depends on a noise. Let $q\sim\N(0,Q)$ in $\R^{n_q}$ be independent of $x$, and let $y=g(x,q)$ with $g:\R^n\times\R^{n_q}\to\R^d$. Let $G_x$ and $G_q$ be the Jacobian matrices of $g$ with respect to $x$ and to $q$ at $(m,0)$. The stacked vector $(x,q)$ is Gaussian with mean $(m,0)$ and covariance $\operatorname{diag}(P,Q)$, and the Jacobian matrix of $g$ with respect to it is $\begin{bmatrix}G_x&G_q\end{bmatrix}$. The computation above, applied to $(x,q)$ in place of $x$, gives
 \begin{equation*}
   \E[y]\approx g(m,0),\qquad \Cov[y]\approx G_xPG_x\T+G_qQG_q\T,\qquad \E\bigl[(x-m)(y-g(m,0))\T\bigr]\approx PG_x\T .
 \end{equation*}
@@ -202,34 +195,13 @@ For additive noise, $g(x,q)=g(x)+q$, so $G_q=I$ and the lower-right block is $G_
   \label{fig:lin}
 \end{figure}
 
-\subsection*{Linear conditional expectation}
-
-The linear approximation produces only a mean and a covariance. The following estimate uses nothing else.
-
-\begin{definition}[Linear conditional expectation]\label{def:lce}
-Let $x$ in $\R^n$ and $y$ in $\R^d$ be random vectors with means $m_x$, $m_y$, covariances $P_{xx}$, $P_{yy}$, with $P_{yy}$ invertible, and \emph{cross-covariance} $P_{xy}=\E[(x-m_x)(y-m_y)\T]$. The \emph{linear conditional expectation} of $x$ given $y$ is
-\begin{equation}\label{eq:lce}
-  \widehat\E[x\given y]=m_x+P_{xy}P_{yy}^{-1}(y-m_y).
-\end{equation}
-\end{definition}
-
-\begin{proposition}[Best affine estimate]\label{prop:lce}
-Let $\hat x=\widehat\E[x\given y]$. For every $n\times d$ matrix $B$ and every $a\in\R^n$,
-\begin{equation*}
-  \E\bigl[\norm{x-a-By}^2\bigr]=\E\bigl[\norm{x-\hat x}^2\bigr]+\E\bigl[\norm{\hat x-a-By}^2\bigr].
-\end{equation*}
-So $\hat x$ is the affine function of $y$ with the least mean-square error. Its error has covariance $P_{xx}-P_{xy}P_{yy}^{-1}P_{xy}\T$. If $x$ and $y$ are jointly Gaussian, $\widehat\E[x\given y]=\E[x\given y]$.
-\end{proposition}
-
-\begin{proof}
-The error $x-\hat x$ has mean zero and is uncorrelated with $y$: $\E[(x-\hat x)(y-m_y)\T]=P_{xy}-P_{xy}P_{yy}^{-1}P_{yy}=0$. Write $x-a-By=(x-\hat x)+(\hat x-a-By)$ and expand the square. The second term is an affine function of $y$, so the cross term vanishes. The error covariance is $\E[(x-\hat x)(x-\hat x)\T]=P_{xx}-2P_{xy}P_{yy}^{-1}P_{xy}\T+P_{xy}P_{yy}^{-1}P_{yy}P_{yy}^{-1}P_{xy}\T$, which simplifies to the stated matrix. In the Gaussian case, \cref{lem:cond} gives $\E[x\given y]=\hat x$.
-\end{proof}
-
-The conditional mean $\E[x\given y]$ needs the full joint density. The linear conditional expectation needs only the first two moments, and the linear approximation \cref{eq:lin-joint} supplies exactly these.
-
 \subsection*{The filter}
 
-The extended Kalman filter applies \cref{def:lin} to $f$ at $(\hat x_{k-1},0)$ and to $h$ at $(\hat x_k^-,0)$, with the Jacobian matrices
+The extended Kalman filter uses the Gaussian approximations
+\begin{equation*}
+  p(x_k\given y_{1:k-1})\approx\N(x_k\given\hat x_k^-,P_k^-),\qquad p(x_k\given y_{1:k})\approx\N(x_k\given\hat x_k,P_k).
+\end{equation*}
+Its Jacobian matrices are those of $f$ at $(\hat x_{k-1},0)$ and of $h$ at $(\hat x_k^-,0)$:
 \begin{align*}
   A_{k-1}&=\text{Jacobian of $f$ with respect to $x$}, & L_{k-1}&=\text{Jacobian of $f$ with respect to $q$},\\
   H_k&=\text{Jacobian of $h$ with respect to $x$}, & M_k&=\text{Jacobian of $h$ with respect to $r$}.
@@ -253,14 +225,36 @@ The \emph{extended Kalman filter} is the following recursion.
 \end{description}
 \end{definition}
 
-With additive noise, $L_{k-1}=I$ and $M_k=I$, and \cref{def:ekf} is \cite[Alg.~5.4]{Sarkka2013}. \Cref{def:ekf} is derived in \cite[\S5.2]{Sarkka2013}: the linear approximation \cref{eq:lin-joint} of $f$ at $(\hat x_{k-1},0)$ turns \cref{eq:predict} into \cref{eq:ekf-predict}, and the linear approximation of $h$ at $(\hat x_k^-,0)$, followed by \cref{lem:cond}, turns \cref{eq:update} into \cref{eq:ekf-update}.
+With additive noise, $L_{k-1}=I$ and $M_k=I$, and \cref{def:ekf} is \cite[Alg.~5.4]{Sarkka2013}. The derivation repeats the steps of \cref{thm:kf}, with \cref{def:lin} in place of \cref{lem:joint} \cite[\S5.2]{Sarkka2013}.
 
-The update is a linear conditional expectation. Given $y_{1:k-1}$, the linear approximation of the joint density of $x_k$ and $y_k$ has $m_x=\hat x_k^-$, $m_y=h(\hat x_k^-,0)$, $P_{xx}=P_k^-$, $P_{xy}=P_k^-H_k\T$ and $P_{yy}=S_k$. With these moments, \cref{eq:lce} gives $\hat x_k^-+P_k^-H_k\T S_k^{-1}\bigl(y_k-h(\hat x_k^-,0)\bigr)=\hat x_k^-+K_kz_k$, and the error covariance of \cref{prop:lce} is $P_k^--K_kS_kK_k\T$. For the linear model \cref{eq:linear} these moments are exact for any noise with the given means and covariances, Gaussian or not, so the Kalman filter is the best affine estimate of $x_k$ from $y_{1:k}$ even without Gaussian noise \cite[\S5.2]{Simon2006}.
+\begin{proof}[Derivation of \cref{def:ekf}]
+\emph{Initialization.} By \cref{def:agm}, $p(x_0)=\N(x_0\given\hat x_0,P_0)$ exactly.
+
+\emph{Prediction.} Assume $p(x_{k-1}\given y_{1:k-1})\approx\N(x_{k-1}\given\hat x_{k-1},P_{k-1})$. Given $y_{1:k-1}$, the state $x_k=f(x_{k-1},q_{k-1})$ is a function of $x_{k-1}$ and the independent noise $q_{k-1}$, so the joint density of $x_{k-1}$ and $x_k$ is not Gaussian. The linear approximation \cref{eq:lin-joint}, with $g=f$, $m=\hat x_{k-1}$, $P=P_{k-1}$, $G_x=A_{k-1}$, $G_q=L_{k-1}$ and $Q=Q_{k-1}$, is
+\begin{equation*}
+  p(x_{k-1},x_k\given y_{1:k-1})\approx\N\left(\begin{bmatrix}x_{k-1}\\x_k\end{bmatrix}\Bigm|\begin{bmatrix}\hat x_{k-1}\\f(\hat x_{k-1},0)\end{bmatrix},\begin{bmatrix}P_{k-1}&P_{k-1}A_{k-1}\T\\A_{k-1}P_{k-1}&P_k^-\end{bmatrix}\right),
+\end{equation*}
+with $P_k^-$ as in \cref{eq:ekf-predict}. The predicted density \cref{eq:predict} is the marginal of $x_k$. By \cref{lem:cond}, it is $\N(x_k\given f(\hat x_{k-1},0),\,P_k^-)$. This is \cref{eq:ekf-predict}.
+
+\emph{Update.} Given $y_{1:k-1}$, the output $y_k=h(x_k,r_k)$ is a function of $x_k\sim\N(\hat x_k^-,P_k^-)$ and the independent noise $r_k$. The linear approximation \cref{eq:lin-joint}, with $g=h$, $G_x=H_k$, $G_q=M_k$ and $Q=R_k$, is
+\begin{equation*}
+  p(x_k,y_k\given y_{1:k-1})\approx\N\left(\begin{bmatrix}x_k\\y_k\end{bmatrix}\Bigm|\begin{bmatrix}\hat x_k^-\\h(\hat x_k^-,0)\end{bmatrix},\begin{bmatrix}P_k^-&P_k^-H_k\T\\H_kP_k^-&S_k\end{bmatrix}\right).
+\end{equation*}
+The filtering density \cref{eq:update} is the conditional density of $x_k$ given $y_k$. By \cref{lem:cond}, it is Gaussian with mean $\hat x_k^-+P_k^-H_k\T S_k^{-1}\bigl(y_k-h(\hat x_k^-,0)\bigr)=\hat x_k^-+K_kz_k$ and covariance $P_k^--P_k^-H_k\T S_k^{-1}H_kP_k^-=P_k^--K_kS_kK_k\T$. This is \cref{eq:ekf-update}.
+\end{proof}
 
 The outputs $\hat x_k$ and $P_k$ of the recursion approximate the conditional mean and covariance of $x_k$; we keep the same symbols for them. For linear $f$ and $h$ with additive noise the Taylor polynomials are exact, and the extended Kalman filter is the Kalman filter, \cref{thm:kf}.
 
+\begin{remark}[The update as a linear conditional expectation]\label{rem:lce}
+For random vectors $x$ and $y$ with means $m_x$, $m_y$, covariances $P_{xx}$, $P_{yy}$ ($P_{yy}$ invertible) and cross-covariance $P_{xy}=\E[(x-m_x)(y-m_y)\T]$, the \emph{linear conditional expectation} of $x$ given $y$ is
+\begin{equation*}
+  \widehat\E[x\given y]=m_x+P_{xy}P_{yy}^{-1}(y-m_y).
+\end{equation*}
+It is the affine function of $y$ with the least mean-square error, its error covariance is $P_{xx}-P_{xy}P_{yy}^{-1}P_{xy}\T$, and it equals $\E[x\given y]$ when $x$ and $y$ are jointly Gaussian. It needs only the first two moments. In the update, the linear approximation supplies them: $m_x=\hat x_k^-$, $m_y=h(\hat x_k^-,0)$, $P_{xx}=P_k^-$, $P_{xy}=P_k^-H_k\T$, $P_{yy}=S_k$. With these, $\widehat\E[x_k\given y_k]=\hat x_k^-+K_kz_k$, with error covariance $P_k^--K_kS_kK_k\T$. For the linear model \cref{eq:linear} the moments are exact for any noise with the given covariances, so the Kalman filter is the best affine estimate of $x_k$ from $y_{1:k}$ even without Gaussian noise \cite[\S5.2]{Simon2006}.
+\end{remark}
+
 \begin{remark}[Linear structure in the extended Kalman filter]\label{rem:linear}
-The extended Kalman filter uses four operations of the vector space $\R^n$:
+The derivation uses four operations of the vector space $\R^n$:
 \begin{enumerate}[label=(\roman*)]
   \item the decomposition $x=m+\delta x$ of a random vector into its mean and a deviation;
   \item the Taylor polynomial $g(m)+G\,\delta x$, which adds a vector to the point $g(m)$;
