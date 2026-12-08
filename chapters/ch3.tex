@@ -25,11 +25,6 @@ For every $k\ge1$,
 Given $y_{1:k-1}$, the prior error has density $e\mapsto p(\hat x_k^-+e\given y_{1:k-1})$, mean $0$ and covariance $P_k^-$. Given $y_{1:k}$, the posterior error has density $e\mapsto p(\hat x_k+e\given y_{1:k})$, mean $0$ and covariance $P_k$, and the prior error has mean $\hat e_k$ and covariance $P_k$.
 \end{proposition}
 
-\begin{proof}
-The first relation is the definition of $e_k^-$. The estimate $\hat x_k^-$ is a function of $y_{1:k-1}$, so it is a constant once $y_{1:k}$ is given. Hence $\hat e_k=\E[x_k\given y_{1:k}]-\hat x_k^-=\hat x_k-\hat x_k^-$, which is the second relation. Subtracting the second from the first gives $x_k-\hat x_k=e_k^--\hat e_k$, which is the third.
-
-Given $y_{1:k-1}$, the vector $e_k^-=x_k-\hat x_k^-$ is $x_k$ translated by a constant. A translation has Jacobian determinant $1$, so the density of $e_k^-$ is the density of $x_k$ evaluated at $\hat x_k^-+e$. The mean moves by $-\hat x_k^-$ and the covariance is unchanged. The same argument given $y_{1:k}$ applies to $e_k=x_k-\hat x_k$, and to $e_k^-=\hat e_k+e_k$, which is $e_k$ translated by the constant $\hat e_k$.
-\end{proof}
 
 \Cref{fig:cycle} draws the three relations \cref{eq:three} on the real line.
 
@@ -72,7 +67,7 @@ The filters of this chapter also use the innovation. The \emph{predicted output}
   \label{tab:disp}
 \end{table}
 
-The innovation carries the same information as the output it replaces.
+The innovation carries the same information as the output it replaces, because $y_k$ can be recovered from $y_{1:k-1}$ and $z_k$.
 
 \begin{proposition}[Conditioning on the innovation]\label{prop:innov}
 Let $g$ be a function of $y_{1:k-1}$ with values in $\R^d$, and let $z_k=y_k-g(y_{1:k-1})$. For every random vector $w$,
@@ -81,9 +76,6 @@ Let $g$ be a function of $y_{1:k-1}$ with values in $\R^d$, and let $z_k=y_k-g(y
 \end{equation*}
 \end{proposition}
 
-\begin{proof}
-The map $(y_{1:k-1},y_k)\mapsto(y_{1:k-1},\,y_k-g(y_{1:k-1}))$ is invertible, with inverse $(y_{1:k-1},z_k)\mapsto(y_{1:k-1},\,z_k+g(y_{1:k-1}))$. Its Jacobian matrix is block lower triangular with identity diagonal blocks, so its determinant is $1$. Hence the joint density of $(w,y_{1:k-1},z_k)$ equals the joint density of $(w,y_{1:k})$ at the corresponding point, and the same holds for the densities of $(y_{1:k-1},z_k)$ and $y_{1:k}$. Their ratios, the two conditional densities, agree.
-\end{proof}
 
 \section{From the Kalman filter to the error-state Kalman filter}\label{sec:eskf}
 
