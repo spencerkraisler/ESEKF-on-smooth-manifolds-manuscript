@@ -228,14 +228,6 @@ With additive noise, $L_{k-1}=I$ and $M_k=I$, and \cref{def:ekf} is \cite[Alg.~5
 
 The outputs $\hat x_k$ and $P_k$ of the recursion approximate the conditional mean and covariance of $x_k$; we keep the same symbols for them. For linear $f$ and $h$ with additive noise the Taylor polynomials are exact, and the extended Kalman filter is the Kalman filter, \cref{thm:kf}.
 
-\begin{remark}[The update as a linear conditional expectation]\label{rem:lce}
-For random vectors $x$ and $y$ with means $m$, $\mu$, covariances $P$, $S$ ($S$ invertible) and cross-covariance $C=\E[(x-m)(y-\mu)\T]$, the \emph{linear conditional expectation} of $x$ given $y$ is
-\begin{equation*}
-  \widehat\E[x\given y]=m+CS^{-1}(y-\mu).
-\end{equation*}
-It is the affine function of $y$ with the least mean-square error, its error covariance is $P-CS^{-1}C\T$, and it equals $\E[x\given y]$ when $x$ and $y$ are jointly Gaussian. It needs only the moments $m,\mu,P,S,C$, which is what \cref{def:lin} supplies. With the moments of the update step, $\widehat\E[x_k\given y_k]=\hat x_k^-+K_kz_k$ with error covariance $P_k^--K_kS_kK_k\T$. For the linear model \cref{eq:linear} these moments are exact for any noise with the given covariances, so the Kalman filter is the best affine estimate of $x_k$ from $y_{1:k}$ even without Gaussian noise \cite[\S5.2]{Simon2006}.
-\end{remark}
-
 \begin{remark}[Linear structure in the extended Kalman filter]\label{rem:linear}
 The derivation uses four operations of the vector space $\R^n$:
 \begin{enumerate}[label=(\roman*)]
