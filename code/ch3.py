@@ -159,3 +159,26 @@ ax.set_xlabel(r'step $k$'); ax.set_ylabel('rad'); ax.set_ylim(-1.5, 1.5)
 ax.legend(loc='upper right', ncol=3)
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'fig_angle_esekf.pdf'))
 print('all Chapter 3 checks passed')
+
+# ---------------------------------------------------------------- E2: error output map figure
+thp = 0.8                                     # predicted angle
+v = np.linspace(-np.pi, np.pi, 400)
+circ = np.array([np.cos(thp + v) - np.cos(thp), np.sin(thp + v) - np.sin(thp)])
+Hk = np.array([-np.sin(thp), np.cos(thp)])
+vtrue, rr = 1.0, np.array([0.10, -0.30])
+z = np.array([np.cos(thp + vtrue) - np.cos(thp), np.sin(thp + vtrue) - np.sin(thp)]) + rr
+proj = (Hk @ z) * Hk
+fig, ax = plt.subplots(figsize=(3.6, 3.3))
+ax.plot(circ[0], circ[1], 'k', lw=1, label=r'$\psi_k(v,0)$')
+t = np.linspace(-1.6, 1.6, 2)
+ax.plot(t * Hk[0], t * Hk[1], color='tab:blue', label=r'$H_kv$')
+ax.plot([0], [0], 'ko', ms=4)
+ax.annotate('', xy=z, xytext=(0, 0), arrowprops=dict(arrowstyle='->', color='tab:red', lw=1.3))
+ax.text(z[0] - 0.05, z[1] - 0.17, r'$z_k$', color='tab:red', ha='center')
+ax.plot([z[0], proj[0]], [z[1], proj[1]], color='tab:gray', ls=':', lw=1)
+ax.plot(*proj, 'o', color='tab:blue', ms=4)
+ax.text(proj[0] + 0.08, proj[1] + 0.08, r'$(H_k^{\mathsf{T}}z_k)H_k$', color='tab:blue', ha='left')
+ax.set_aspect('equal'); ax.set_xlim(-2.0, 1.1); ax.set_ylim(-2.0, 1.1)
+ax.legend(loc='lower right')
+fig.tight_layout(); fig.savefig(os.path.join(FIG, 'fig_error_output.pdf'))
+print('error output map figure written')

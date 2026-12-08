@@ -196,29 +196,18 @@ The \emph{error-state extended Kalman filter} is the following recursion.
 \end{description}
 \end{definition}
 
-The derivation follows the three steps of \cref{thm:eskf}, with the linear approximation, \cref{def:lin}, in place of \cref{lem:joint}.
-
 \begin{proof}[Derivation of \cref{def:esekf}]
-\emph{Initialization.} By \cref{def:agm}, $\delta x_0\sim\N(0,P_0)$ exactly. Assume $p(\delta x_{k-1}\given y_{1:k-1})\approx\N(\delta x_{k-1}\given0,P_{k-1})$. Every density below is conditioned on $y_{1:k-1}$.
-
-\emph{Prediction.} By \cref{lem:err-model}, $\delta x_k^-=\varphi_k(\delta x_{k-1},q_{k-1})$ is a function of $\delta x_{k-1}$ and the independent noise $q_{k-1}$. Apply \cref{def:lin} with $g=\varphi_k$, $m=0$, $P=P_{k-1}$, $G_x=A_{k-1}$, $G_q=L_{k-1}$ and $Q=Q_{k-1}$. It gives $\mu=\varphi_k(0,0)=0$ and $S=P_k^-$. By \cref{lem:cond}, the marginal is $\delta x_k^-\sim\N(0,P_k^-)$. The predicted error has approximate mean zero, so $\hat x_k^-=f(\hat x_{k-1},0)$ is the approximate conditional mean of $x_k=\hat x_k^-+\delta x_k^-$.
-
-\emph{Update.} By \cref{lem:err-model}, $z_k=\psi_k(\delta x_k^-,r_k)$ is a function of $\delta x_k^-$ and the independent noise $r_k$. Apply \cref{def:lin} with $g=\psi_k$, $m=0$, $P=P_k^-$, $G_x=H_k$, $G_q=M_k$ and $Q=R_k$. It gives $\mu=\psi_k(0,0)=0$, $S=S_k$ and $C=P_k^-H_k\T$. By \cref{prop:innov}, conditioning on $y_{1:k}$ is conditioning on $y_{1:k-1}$ and $z_k$. By \cref{lem:cond}, $p(\delta x_k^-\given y_{1:k})\approx\N(\delta x_k^-\given K_kz_k,\,P_k^--K_kS_kK_k\T)$, since $K_k=CS^{-1}$. Its mean is $\delta\hat x_k$, the error update. The injection $\hat x_k=\hat x_k^-+\delta\hat x_k$ is then the approximate conditional mean of $x_k=\hat x_k^-+\delta x_k^-$. Given $y_{1:k}$, the filtered error $\delta x_k=\delta x_k^--\delta\hat x_k$ is the predicted error translated by a constant, so $p(\delta x_k\given y_{1:k})\approx\N(\delta x_k\given0,P_k)$. Measured from $\hat x_k$, the filtered error has conditional mean zero; this is the reset, and it is the assumption of the next prediction.
+Repeat the proof of \cref{thm:eskf} with the error model \cref{eq:err-model} in place of \cref{eq:err-linear} and the linear approximation, \cref{def:lin}, in place of \cref{lem:joint}. The two differences are the means and the noise terms. Applied to $\varphi_k$ and $\psi_k$ at the origin, \cref{def:lin} gives the means $\varphi_k(0,0)=0$ and $\psi_k(0,0)=0$, so the predicted error and the innovation again have approximate mean zero. By \cref{lem:err-model}, it gives the covariances $P_k^-$ and $S_k$ of \cref{eq:esekf-predict,eq:esekf-update}, with $L_{k-1}Q_{k-1}L_{k-1}\T$ and $M_kR_kM_k\T$ in place of $Q_{k-1}$ and $R_k$. Every other step holds with $\approx$ in place of $=$.
 \end{proof}
 
-\begin{theorem}[The error-state extended Kalman filter is the extended Kalman filter]\label{thm:esekf-ekf}
-The error-state extended Kalman filter and the extended Kalman filter, \cref{def:ekf}, produce the same $\hat x_k^-$, $P_k^-$, $\hat x_k$ and $P_k$.
-\end{theorem}
-
-\begin{proof}
-By \cref{lem:err-model}, the matrices $A_{k-1}$, $L_{k-1}$, $H_k$, $M_k$ of the two filters are equal. The prediction steps \cref{eq:ekf-predict,eq:esekf-predict} are then the same, and so are $z_k$, $S_k$ and $K_k$. Substitute $\delta\hat x_k=K_kz_k$ into the injection: $\hat x_k=\hat x_k^-+K_kz_k$. The rest of \cref{eq:esekf-update} is \cref{eq:ekf-update}.
-\end{proof}
+\begin{corollary}[The error-state extended Kalman filter is the extended Kalman filter]\label{thm:esekf-ekf}
+By \cref{lem:err-model}, the matrices $A_{k-1}$, $L_{k-1}$, $H_k$, $M_k$ of \cref{def:esekf} are those of \cref{def:ekf}, so the two filters produce the same $\hat x_k^-$, $P_k^-$, $\hat x_k$ and $P_k$.
+\end{corollary}
 
 \begin{remark}[What the equivalence uses]\label{rem:equiv}
-The proof of \cref{thm:esekf-ekf} uses three properties of the displacement $x-\hat x$:
+The equivalence of \cref{thm:esekf-ekf} uses two properties of the displacement $x-\hat x$:
 \begin{enumerate}[label=(\roman*)]
   \item it is a translation, so the Jacobian matrices of $\varphi_k$ and $\psi_k$ at the origin are those of $f$ and $h$ at the estimate;
-  \item the injection $\hat x_k^-+\delta\hat x_k$ is the same vector addition as the correction $\hat x_k^-+K_kz_k$ of the extended Kalman filter;
   \item the reset is a translation by a function of $y_{1:k}$, so it changes the mean of the error density but not its covariance.
 \end{enumerate}
 \end{remark}
@@ -232,8 +221,15 @@ The error dynamics are exactly linear, with $A_{k-1}=L_{k-1}=1$. All the nonline
 \begin{equation*}
   \delta\hat x_k=\frac{P_k^-}{P_k^-+\sigma^2}\,H_k\T z_k ,
 \end{equation*}
-the component of the innovation along this tangent direction, scaled. \Cref{fig:angle-esekf} compares $\delta\hat x_k$ with the predicted error $\delta x_k^-$ that it estimates.
+the component of the innovation along this tangent direction, scaled. \Cref{fig:error-output} draws $\psi_k$ and this projection. \Cref{fig:angle-esekf} compares $\delta\hat x_k$ with the predicted error $\delta x_k^-$ that it estimates.
 \end{example}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.55\textwidth]{figs/fig_error_output.pdf}
+  \caption{The error output map of \cref{ex:angle-esekf} with $\hat\theta_k^-=0.8$. Black: the curve $v\mapsto\psi_k(v,0)$, the unit circle translated so that the predicted output sits at the origin. Blue line: its linearization $H_kv$. An innovation $z_k$ (red) is projected onto the tangent line; the estimated error is $\delta\hat x_k=\frac{P_k^-}{P_k^-+\sigma^2}H_k\T z_k$.}
+  \label{fig:error-output}
+\end{figure}
 
 \begin{figure}[ht]
   \centering
