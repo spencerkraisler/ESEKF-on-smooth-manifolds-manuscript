@@ -206,6 +206,10 @@ Let $f:\R^n\to\R^n$ be continuous, and let $x_0,q_0,q_1,\dots$ be independent ra
 defines a Markov sequence with transition density $p(x_k\given x_{k-1})=p_{q_{k-1}}\bigl(x_k-f(x_{k-1})\bigr)$.
 \end{proposition}
 
+\begin{proof}
+By induction, $x_{0:k-1}$ is a function of $x_0,q_0,\dots,q_{k-2}$, so it is independent of $q_{k-1}$. Fix $x_{0:k-1}$. Then $x_k$ is the constant $f(x_{k-1})$ plus $q_{k-1}$, whose density does not depend on $x_{0:k-1}$. Translating a density by a constant gives the stated transition density, and it depends on $x_{0:k-1}$ only through $x_{k-1}$.
+\end{proof}
+
 \begin{example}[Scalar random walk]\label{ex:rw}
 Let $x_0\sim\N(m_0,P_0)$ and $q_{k-1}\sim\N(0,Q)$ be scalar and independent, and let
 \begin{equation*}
