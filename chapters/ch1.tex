@@ -102,24 +102,13 @@ For a fixed $y$, the \emph{conditional mean} is the mean of the posterior,
 \end{equation*}
 It is a function of $y$. Applied to the random variable $y$, it is itself a random variable, $\hat x:=\E[x\given y]$. This is the \emph{estimate} of $x$ from $y$, and we always treat it as a random variable. Its \emph{error} is $e:=x-\hat x$.
 
-\begin{theorem}[The conditional mean minimizes the mean-square error]\label{thm:mmse}
+\begin{theorem}[The conditional mean minimizes the mean-square error {\cite[\S2.4]{Sarkka2013}}]\label{thm:mmse}
 Let $\E[x^2]<\infty$. For every function $g:\R\to\R$ with $\E[g(y)^2]<\infty$,
 \begin{equation*}
   \E\bigl[(x-g(y))^2\bigr]=\E\bigl[(x-\hat x)^2\bigr]+\E\bigl[(\hat x-g(y))^2\bigr].
 \end{equation*}
 In particular $g(y)=\hat x$ minimizes $\E[(x-g(y))^2]$.
 \end{theorem}
-
-The proof rests on one identity: the error has zero mean given $y$,
-\begin{equation}\label{eq:err-zero}
-  \E[x-\hat x\given y]=\E[x\given y]-\hat x=0 .
-\end{equation}
-
-\begin{proof}
-Write $x-g(y)=(x-\hat x)+(\hat x-g(y))$ and expand the square. The cross term is $2\,\E[(x-\hat x)(\hat x-g(y))]$. Compute it by first integrating over $x$ with $y$ fixed and then over $y$. With $y$ fixed, $\hat x-g(y)$ is a constant, so by \cref{eq:err-zero} the inner integral is $\E[x-\hat x\given y]\,(\hat x-g(y))=0$. The cross term vanishes.
-\end{proof}
-
-\Cref{thm:mmse} is \cite[\S2.4]{Sarkka2013} in the notation of this book.
 
 \section{Random vectors}\label{sec:rvec}
 
@@ -200,16 +189,12 @@ Given $x_{k-1}$, the past carries no further information about $x_k$. Repeated u
   \label{fig:chain}
 \end{figure}
 
-\begin{proposition}[Chapman--Kolmogorov equation]\label{prop:ck}
+\begin{proposition}[Chapman--Kolmogorov equation {\cite[\S4.2]{Sarkka2013}}]\label{prop:ck}
 For a Markov sequence,
 \begin{equation}\label{eq:ck}
   p(x_k)=\int_{\R^n}p(x_k\given x_{k-1})\,p(x_{k-1})\,\dd x_{k-1}.
 \end{equation}
 \end{proposition}
-
-\begin{proof}
-The joint density of $(x_{k-1},x_k)$ is $p(x_k\given x_{k-1})\,p(x_{k-1})$. Marginalize over $x_{k-1}$ by \cref{eq:marginal}.
-\end{proof}
 
 The Markov sequences of this book come from a state equation with additive noise.
 
@@ -220,10 +205,6 @@ Let $f:\R^n\to\R^n$ be continuous, and let $x_0,q_0,q_1,\dots$ be independent ra
 \end{equation}
 defines a Markov sequence with transition density $p(x_k\given x_{k-1})=p_{q_{k-1}}\bigl(x_k-f(x_{k-1})\bigr)$.
 \end{proposition}
-
-\begin{proof}
-By induction, $x_{0:k-1}$ is a function of $x_0,q_0,\dots,q_{k-2}$, so it is independent of $q_{k-1}$. Fix $x_{0:k-1}$. Then $x_k$ is the constant $f(x_{k-1})$ plus $q_{k-1}$, whose density does not depend on $x_{0:k-1}$. Translating a density by a constant gives the stated transition density, and it depends on $x_{0:k-1}$ only through $x_{k-1}$.
-\end{proof}
 
 \begin{example}[Scalar random walk]\label{ex:rw}
 Let $x_0\sim\N(m_0,P_0)$ and $q_{k-1}\sim\N(0,Q)$ be scalar and independent, and let

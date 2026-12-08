@@ -88,10 +88,6 @@ For every $k\ge1$, $\hat x_k^-=A_{k-1}\hat x_{k-1}$ and $\hat y_k^-=H_k\hat x_k^
 \end{equation}
 \end{lemma}
 
-\begin{proof}
-The noise $q_{k-1}$ is independent of $y_{1:k-1}$ and has mean zero, so $\hat x_k^-=\E[A_{k-1}x_{k-1}+q_{k-1}\given y_{1:k-1}]=A_{k-1}\hat x_{k-1}$. Subtract it from $x_k=A_{k-1}x_{k-1}+q_{k-1}$. In the same way $r_k$ is independent of $y_{1:k-1}$ with mean zero, so $\hat y_k^-=H_k\hat x_k^-$. Subtract it from $y_k=H_kx_k+r_k$.
-\end{proof}
-
 The error obeys a linear Gaussian model with the same matrices as the state, and the innovation is the output of the error.
 
 \begin{definition}[Error-state Kalman filter]\label{def:eskf}
@@ -177,10 +173,6 @@ If $\hat x_k^-=f(\hat x_{k-1},0)$, then
 \end{equation}
 Both transforms vanish at the origin, $\varphi_k(0,0)=0$ and $\psi_k(0,0)=0$. The Jacobian matrices of $\varphi_k$ with respect to $e$ and $q$ at $(0,0)$ are $A_{k-1}$ and $L_{k-1}$, and those of $\psi_k$ with respect to $e$ and $r$ at $(0,0)$ are $H_k$ and $M_k$, the Jacobian matrices of the extended Kalman filter.
 \end{lemma}
-
-\begin{proof}
-Substitute $x_{k-1}=\hat x_{k-1}+e_{k-1}$ into $e_k^-=f(x_{k-1},q_{k-1})-f(\hat x_{k-1},0)$, and $x_k=\hat x_k^-+e_k^-$ into $z_k=h(x_k,r_k)-h(\hat x_k^-,0)$. The values at the origin are zero by inspection. The map $e\mapsto\hat x_{k-1}+e$ has Jacobian matrix $I$, so by the chain rule the Jacobian matrices of $\varphi_k$ at $(0,0)$ are those of $f$ at $(\hat x_{k-1},0)$. The same holds for $\psi_k$ and $h$ at $(\hat x_k^-,0)$.
-\end{proof}
 
 Given $y_{1:k-1}$, the estimates $\hat x_{k-1}$ and $\hat x_k^-$ are constants, and \cref{eq:err-model} is a Gaussian state-space model for the error. Its transforms are always linearized at the origin.
 
