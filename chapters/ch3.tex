@@ -200,13 +200,13 @@ The derivation follows the three steps of \cref{thm:eskf}, with the linear appro
 \begin{proof}[Derivation of \cref{def:esekf}]
 \emph{Initialization.} By \cref{def:agm}, $e_0\sim\N(0,P_0)$ exactly. Assume $p(e_{k-1}\given y_{1:k-1})\approx\N(e_{k-1}\given0,P_{k-1})$. Every density below is conditioned on $y_{1:k-1}$.
 
-\emph{Prediction.} By \cref{lem:err-model}, $e_k^-=\varphi_k(e_{k-1},q_{k-1})$ is a transform of $e_{k-1}$ and the independent noise $q_{k-1}$. The linear approximation \cref{eq:lin-joint}, with $g=\varphi_k$, $m=0$, $P=P_{k-1}$, $G_x=A_{k-1}$, $G_q=L_{k-1}$, $Q=Q_{k-1}$ and $g(0,0)=0$, is
+\emph{Prediction.} By \cref{lem:err-model}, $e_k^-=\varphi_k(e_{k-1},q_{k-1})$ is a function of $e_{k-1}$ and the independent noise $q_{k-1}$. The linear approximation \cref{eq:lin-joint}, with $g=\varphi_k$, $m=0$, $P=P_{k-1}$, $G_x=A_{k-1}$, $G_q=L_{k-1}$, $Q=Q_{k-1}$ and $g(0,0)=0$, is
 \begin{equation*}
   p(e_{k-1},e_k^-)\approx\N\left(\begin{bmatrix}e_{k-1}\\e_k^-\end{bmatrix}\Bigm|\begin{bmatrix}0\\0\end{bmatrix},\begin{bmatrix}P_{k-1}&P_{k-1}A_{k-1}\T\\A_{k-1}P_{k-1}&P_k^-\end{bmatrix}\right).
 \end{equation*}
 By \cref{lem:cond}, the marginal is $e_k^-\sim\N(0,P_k^-)$. The prior error has approximate mean zero, so $\hat x_k^-=f(\hat x_{k-1},0)$ is the approximate conditional mean of $x_k=\hat x_k^-+e_k^-$.
 
-\emph{Update.} By \cref{lem:err-model}, $z_k=\psi_k(e_k^-,r_k)$ is a transform of $e_k^-$ and the independent noise $r_k$. The linear approximation \cref{eq:lin-joint}, with $g=\psi_k$, $m=0$, $G_x=H_k$, $G_q=M_k$, $Q=R_k$ and $g(0,0)=0$, is
+\emph{Update.} By \cref{lem:err-model}, $z_k=\psi_k(e_k^-,r_k)$ is a function of $e_k^-$ and the independent noise $r_k$. The linear approximation \cref{eq:lin-joint}, with $g=\psi_k$, $m=0$, $G_x=H_k$, $G_q=M_k$, $Q=R_k$ and $g(0,0)=0$, is
 \begin{equation*}
   p(e_k^-,z_k)\approx\N\left(\begin{bmatrix}e_k^-\\z_k\end{bmatrix}\Bigm|\begin{bmatrix}0\\0\end{bmatrix},\begin{bmatrix}P_k^-&P_k^-H_k\T\\H_kP_k^-&S_k\end{bmatrix}\right).
 \end{equation*}

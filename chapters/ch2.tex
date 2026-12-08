@@ -151,7 +151,20 @@ The estimate moves toward each output by the fraction $K_k\in(0,1)$. \Cref{fig:r
 
 \section{The extended Kalman filter}\label{sec:ekf}
 
-\subsection*{Linear approximation of a Gaussian transform}
+\subsection*{The extended Kalman filter and the Bayesian filtering equations}
+
+For nonlinear $f$ or $h$, the integrals in the Bayesian filtering equations, \cref{thm:bayes-filter}, have no closed form, and the predicted and filtering densities are not Gaussian. The extended Kalman filter replaces each of them by a Gaussian,
+\begin{equation*}
+  p(x_k\given y_{1:k-1})\approx\N(x_k\given\hat x_k^-,P_k^-),\qquad p(x_k\given y_{1:k})\approx\N(x_k\given\hat x_k,P_k).
+\end{equation*}
+Under this replacement both steps of \cref{thm:bayes-filter} pose the same problem.
+\begin{description}[leftmargin=1.5em,style=nextline]
+  \item[Prediction.] Given $y_{1:k-1}$, the state $x_k=f(x_{k-1},q_{k-1})$ is a function of the Gaussian vector $x_{k-1}\sim\N(\hat x_{k-1},P_{k-1})$ and the independent noise $q_{k-1}$. The predicted density \cref{eq:predict} is the marginal density of $x_k$ in the joint density of $x_{k-1}$ and $x_k$.
+  \item[Update.] Given $y_{1:k-1}$, the output $y_k=h(x_k,r_k)$ is a function of the Gaussian vector $x_k\sim\N(\hat x_k^-,P_k^-)$ and the independent noise $r_k$. The filtering density \cref{eq:update} is the conditional density of $x_k$ given $y_k$ in the joint density of $x_k$ and $y_k$.
+\end{description}
+In both steps $x\sim\N(m,P)$, $q\sim\N(0,Q)$ is independent of $x$, and $y=g(x,q)$ for a nonlinear function $g$. If the joint density of $x$ and $y$ were Gaussian, \cref{lem:cond} would give its marginals and conditionals in closed form. The extended Kalman filter approximates this joint density by a Gaussian, obtained by replacing $g$ with its first-order Taylor polynomial at $(m,0)$.
+
+\subsection*{Linear approximation of a joint density}
 
 Let $x\sim\N(m,P)$ in $\R^n$, and let $g:\R^n\to\R^d$ be differentiable at $m$ with Jacobian matrix $G$ at $m$. The random vector $y=g(x)$ is not Gaussian unless $g$ is affine. Write $x=m+\delta x$ with $\delta x\sim\N(0,P)$, and keep the first two terms of the Taylor series of $g$ at $m$:
 \begin{equation}\label{eq:taylor}
@@ -173,7 +186,7 @@ The filter needs the same approximation when $y$ also depends on a noise. Let $q
 \end{equation*}
 Approximating the joint density of $x$ and $y$ by the Gaussian with these moments gives the following.
 
-\begin{definition}[Linear approximation of a transform {\cite[Alg.~5.2]{Sarkka2013}}]\label{def:lin}
+\begin{definition}[Linear approximation {\cite[Alg.~5.2]{Sarkka2013}}]\label{def:lin}
 For $x\sim\N(m,P)$ and $y=g(x,q)$ with $q\sim\N(0,Q)$ independent of $x$, the \emph{linear approximation} of the joint density of $x$ and $y$ is
 \begin{equation}\label{eq:lin-joint}
   p(x,y)\approx\N\left(\begin{bmatrix}x\\y\end{bmatrix}\Bigm|\begin{bmatrix}m\\g(m,0)\end{bmatrix},\begin{bmatrix}P&PG_x\T\\G_xP&G_xPG_x\T+G_qQG_q\T\end{bmatrix}\right).
@@ -191,11 +204,7 @@ For additive noise, $g(x,q)=g(x)+q$, so $G_q=I$ and the lower-right block is $G_
 
 \subsection*{The filter}
 
-The extended Kalman filter approximates every predicted and filtering density by a Gaussian,
-\begin{equation*}
-  p(x_k\given y_{1:k-1})\approx\N(x_k\given\hat x_k^-,P_k^-),\qquad p(x_k\given y_{1:k})\approx\N(x_k\given\hat x_k,P_k),
-\end{equation*}
-and evaluates the Bayesian filtering equations, \cref{thm:bayes-filter}, for the Gaussian state-space model under this approximation. Its Jacobian matrices are those of $f$ at $(\hat x_{k-1},0)$ and of $h$ at $(\hat x_k^-,0)$:
+The extended Kalman filter applies \cref{def:lin} to $f$ at $(\hat x_{k-1},0)$ and to $h$ at $(\hat x_k^-,0)$, with the Jacobian matrices
 \begin{align*}
   A_{k-1}&=\text{Jacobian of $f$ with respect to $x$}, & L_{k-1}&=\text{Jacobian of $f$ with respect to $q$},\\
   H_k&=\text{Jacobian of $h$ with respect to $x$}, & M_k&=\text{Jacobian of $h$ with respect to $r$}.
