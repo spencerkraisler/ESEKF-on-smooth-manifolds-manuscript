@@ -1,2 +1,400 @@
 \chapter{Smooth Manifolds and Random Points}\label{ch:manifolds}
-To be written.
+
+\section{Embedded submanifolds}\label{sec:submanifolds}
+
+Throughout this chapter, $\R^N$ carries the dot product and the Euclidean norm $\norm{\cdot}$. A matrix space $\R^{p\times q}$ is treated as a copy of $\R^{pq}$. Its inner product is $\tr(A\T B)$, which plays the role of the dot product.
+
+A map between open subsets of such spaces is \emph{smooth} if it is infinitely differentiable.
+
+\begin{definition}[Embedded submanifold {\cite[Def.~3.10]{Boumal2023}}]\label{def:submanifold}
+A nonempty subset $M\subseteq\R^N$ is an \emph{embedded submanifold} of $\R^N$ of \emph{dimension} $n$ if one of the following holds.
+\begin{enumerate}[label=(\roman*)]
+  \item $n=N$ and $M$ is open in $\R^N$.
+  \item $n<N$, and for each $x\in M$ there are an open set $U\subseteq\R^N$ containing $x$ and a smooth map $g:U\to\R^{N-n}$ such that
+  \begin{itemize}
+    \item $M\cap U=\{y\in U: g(y)=0\}$, and
+    \item the Jacobian matrix of $g$ at $x$ has rank $N-n$.
+  \end{itemize}
+  The map $g$ is a \emph{local defining function} of $M$ at $x$.
+\end{enumerate}
+\end{definition}
+
+Case (i) includes $M=\R^n$. The state spaces of \cref{ch:bayes,ch:esekf} are therefore embedded submanifolds.
+
+Every embedded submanifold is also a smooth manifold in the abstract sense. \Cref{app:abstract} gives that definition, with tangent vectors as derivations.
+
+\begin{example}[The sphere]\label{ex:sphere}
+The \emph{sphere} is
+\begin{equation*}
+  S^2=\{x\in\R^3: x\T x=1\}.
+\end{equation*}
+Take $U=\R^3$ and $g(x)=x\T x-1$. The Jacobian matrix of $g$ at $x$ is the row $2x\T$, which has rank $1$ on $S^2$. So $S^2$ is an embedded submanifold of $\R^3$ of dimension $2$.
+
+Every point of $S^2$ is
+\begin{equation}\label{eq:lonlat}
+  x=\begin{bmatrix}\cos\lambda\cos\beta\\ \sin\lambda\cos\beta\\ \sin\beta\end{bmatrix}
+\end{equation}
+for a \emph{longitude} $\lambda$ and a \emph{latitude} $\beta\in[-\pi/2,\pi/2]$. Away from the poles $\pm(0,0,1)$, the pair is unique with $\lambda\in(-\pi,\pi]$.
+\end{example}
+
+\begin{example}[Rotation matrices]\label{ex:so3}
+The set of \emph{rotation matrices} is
+\begin{equation*}
+  SO(3)=\{X\in\R^{3\times3}: X\T X=I_3,\ \det X=1\}.
+\end{equation*}
+Take the open set $U=\{X\in\R^{3\times3}:\det X>0\}$ and $g(X)=X\T X-I_3$. The values of $g$ are symmetric $3\times3$ matrices, a copy of $\R^6$.
+
+The derivative of $g$ at $X$ along $V\in\R^{3\times3}$ is
+\begin{equation*}
+  \frac{\dd}{\dd t}\,g(X+tV)\Big|_{t=0}=X\T V+V\T X .
+\end{equation*}
+Every symmetric matrix $S$ is reached, by $V=\tfrac12XS$. So the Jacobian matrix of $g$ has rank $6$, and $SO(3)$ is an embedded submanifold of $\R^{3\times3}$ of dimension $9-6=3$.
+\end{example}
+
+\begin{definition}[Tangent space {\cite[Def.~3.14]{Boumal2023}}]\label{def:tangent}
+Let $M\subseteq\R^N$ be an embedded submanifold and $x\in M$.
+\begin{itemize}
+  \item A \emph{smooth curve} on $M$ is a smooth map $c:I\to\R^N$, on an open interval $I$ containing $0$, with $c(t)\in M$ for every $t\in I$.
+  \item The \emph{tangent space} of $M$ at $x$ is the set of velocities of smooth curves through $x$,
+  \begin{equation*}
+    T_xM=\Bigl\{\frac{\dd c}{\dd t}(0): c \text{ is a smooth curve on } M \text{ with } c(0)=x\Bigr\}.
+  \end{equation*}
+  Its elements are \emph{tangent vectors} at $x$.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Tangent space {\cite[Thm.~3.15]{Boumal2023}}]\label{thm:tangent}
+The tangent space $T_xM$ is a linear subspace of $\R^N$ of dimension $n$.
+\begin{itemize}
+  \item In case (i) of \cref{def:submanifold}, $T_xM=\R^N$.
+  \item In case (ii), $T_xM$ is the null space of the Jacobian matrix at $x$ of any local defining function at $x$.
+\end{itemize}
+\end{theorem}
+
+\Cref{fig:tangent} draws a tangent space of the sphere. By \cref{thm:tangent},
+\begin{equation*}
+  T_xS^2=\{v\in\R^3: x\T v=0\}.
+\end{equation*}
+The tangent space is the plane through the origin orthogonal to $x$. The figure draws it moved to $x$.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.5\textwidth]{figs/fig_tangent.pdf}
+  \caption{A smooth curve $c$ on the sphere passes through $x$ with velocity $v$. The tangent space $T_xM$ collects all such velocities. It is drawn moved to $x$.}
+  \label{fig:tangent}
+\end{figure}
+
+For $SO(3)$, \cref{thm:tangent} and \cref{ex:so3} give
+\begin{equation*}
+  T_X SO(3)=\{V\in\R^{3\times3}: X\T V+V\T X=0\}.
+\end{equation*}
+So $V$ is tangent at $X$ exactly when $X\T V$ is skew-symmetric, that is, $(X\T V)\T=-X\T V$.
+
+For $\theta\in\R^3$, let $[\theta\times]$ be the $3\times3$ matrix with $[\theta\times]w=\theta\times w$ for every $w\in\R^3$. It is skew-symmetric, and every skew-symmetric $3\times3$ matrix is $[\theta\times]$ for exactly one $\theta$. Therefore
+\begin{equation}\label{eq:tso3}
+  T_X SO(3)=\{-X[\theta\times]:\theta\in\R^3\}.
+\end{equation}
+
+\begin{definition}[Smooth map {\cite[Def.~3.30]{Boumal2023}}]\label{def:smooth}
+Let $M\subseteq\R^N$ and $M'\subseteq\R^{N'}$ be embedded submanifolds. A map $F:M\to M'$ is \emph{smooth} if for each $x\in M$ there are an open set $U\subseteq\R^N$ containing $x$ and a smooth map $\bar F:U\to\R^{N'}$ with $\bar F(y)=F(y)$ for every $y\in M\cap U$. The map $\bar F$ is a \emph{local extension} of $F$.
+\end{definition}
+
+Maps of two arguments, such as $f(x,q)$, are maps on a product. If $M$ and $M'$ are embedded submanifolds of dimensions $n$ and $n'$, then $M\times M'$ is an embedded submanifold of $\R^N\times\R^{N'}$ of dimension $n+n'$, with tangent spaces $T_xM\times T_{x'}M'$ \cite[Prop.~3.20]{Boumal2023}.
+
+\section{Differentials}\label{sec:differentials}
+
+\begin{definition}[Differential {\cite[Def.~3.34]{Boumal2023}}]\label{def:differential}
+Let $F:M\to M'$ be smooth and $x\in M$. The \emph{differential} of $F$ at $x$ is the map $\dd F_x:T_xM\to T_{F(x)}M'$ given by
+\begin{equation*}
+  \dd F_x(v)=\frac{\dd}{\dd t}\,F(c(t))\Big|_{t=0},
+\end{equation*}
+where $c$ is any smooth curve on $M$ with $c(0)=x$ and velocity $v$ at $t=0$.
+\end{definition}
+
+The curve $F\circ c$ is a smooth curve on $M'$ through $F(x)$. Its velocity is therefore tangent to $M'$ at $F(x)$.
+
+\begin{proposition}[Differential of a local extension {\cite[Prop.~3.35]{Boumal2023}}]\label{prop:diff-ext}
+Let $\bar F$ be a local extension of $F$ around $x$. For every $v\in T_xM$,
+\begin{equation*}
+  \dd F_x(v)=\frac{\dd}{\dd t}\,\bar F(x+tv)\Big|_{t=0}.
+\end{equation*}
+In particular, $\dd F_x$ is linear and does not depend on the choice of curve.
+\end{proposition}
+
+A differential is thus computed in two steps. First extend $F$ to an open set of the ambient space. Then take the ordinary directional derivative of the extension along $v$.
+
+\begin{definition}[Tangent basis]\label{def:basis}
+A \emph{tangent basis} at $x\in M$ is an injective linear map $E_x:\R^n\to\R^N$ whose image is $T_xM$.
+\end{definition}
+
+A tangent basis gives every tangent vector $v$ unique \emph{coordinates} $\theta\in\R^n$, with $v=E_x\theta$. On $\R^n$ we always take $E_x=I_n$.
+
+On the sphere, away from the poles, take
+\begin{equation}\label{eq:basis-s2}
+  E_x=\begin{bmatrix}-\sin\lambda & -\cos\lambda\sin\beta\\ \cos\lambda & -\sin\lambda\sin\beta\\ 0 & \cos\beta\end{bmatrix},
+\end{equation}
+with $\lambda$ and $\beta$ the longitude and latitude of $x$. Its columns are the unit vectors at $x$ pointing east and north. They are orthogonal to each other and to $x$, so $E_x\T E_x=I_2$ and $E_x\T x=0$.
+
+On $SO(3)$, take $E_X\theta=-X[\theta\times]$, as in \cref{eq:tso3}. Let $\exp$ be the matrix exponential. The curve $t\mapsto X\exp(-t[\theta\times])$ lies on $SO(3)$ and has velocity $-X[\theta\times]=E_X\theta$ at $t=0$. Since $\exp(-t[\theta\times])\theta=\theta$, this curve turns about the fixed axis $\theta$ at the constant rate $\norm\theta$. The coordinates $\theta$ of a tangent vector are thus an angular velocity.
+
+\begin{definition}[Matrix of a differential]\label{def:diff-matrix}
+Let $F:M\to M'$ be smooth, and let $E_x$ and $E'_{F(x)}$ be tangent bases at $x$ and at $F(x)$. The \emph{matrix} of $\dd F_x$ is the $n'\times n$ matrix $[\dd F_x]$ such that
+\begin{equation*}
+  \dd F_x(E_x\theta)=E'_{F(x)}[\dd F_x]\,\theta\qquad\text{for every }\theta\in\R^n .
+\end{equation*}
+\end{definition}
+
+The matrix exists and is unique, because $\dd F_x(E_x\theta)$ lies in $T_{F(x)}M'$ and $E'_{F(x)}$ is injective with image $T_{F(x)}M'$. For a map between open subsets of $\R^n$ and $\R^{n'}$, the matrix of the differential is the Jacobian matrix.
+
+Here is one computation on $SO(3)$. Fix $b\in\R^3$ and let $h:SO(3)\to\R^3$ be $h(X)=Xb$. The formula $Xb$ defines a local extension on all of $\R^{3\times3}$. By \cref{prop:diff-ext}, $\dd h_X(V)=Vb$. With $V=E_X\theta=-X[\theta\times]$,
+\begin{equation*}
+  \dd h_X(E_X\theta)=-X(\theta\times b)=X(b\times\theta)=X[b\times]\,\theta .
+\end{equation*}
+So $[\dd h_X]=X[b\times]$.
+
+\section{Retractions and displacements}\label{sec:retractions}
+
+The \emph{tangent bundle} of $M$ is the set
+\begin{equation*}
+  TM=\{(x,v): x\in M,\ v\in T_xM\}\subseteq\R^N\times\R^N .
+\end{equation*}
+It is an embedded submanifold of dimension $2n$ \cite[Thm.~3.43]{Boumal2023}, so smooth maps on $TM$ are defined by \cref{def:smooth}.
+
+\begin{definition}[Retraction {\cite[Def.~3.47]{Boumal2023}}]\label{def:retraction}
+A \emph{retraction} on $M$ is a smooth map $\Ret:TM\to M$, written $(x,v)\mapsto\Ret_x(v)$, such that for every $(x,v)\in TM$ the curve $c(t)=\Ret_x(tv)$ satisfies
+\begin{equation*}
+  c(0)=x,\qquad \frac{\dd c}{\dd t}(0)=v .
+\end{equation*}
+\end{definition}
+
+A retraction moves from $x$ in the direction $v$ and stays on $M$. To first order, it moves along $v$.
+
+On $\R^n$, the map $\Ret_x(v)=x+v$ is a retraction.
+
+On the sphere, a retraction is
+\begin{equation*}
+  \Ret_x(v)=\frac{x+v}{\norm{x+v}}
+\end{equation*}
+\cite[Ex.~3.49]{Boumal2023}. It steps along $v$ in $\R^3$ and then scales back to the sphere. \Cref{fig:retraction} draws it.
+
+On $SO(3)$, the \emph{exponential retraction} is
+\begin{equation*}
+  \Ret_X(V)=X\exp(X\T V).
+\end{equation*}
+The matrix $X\T V$ is skew-symmetric, so its exponential is a rotation matrix, and so is $\Ret_X(V)$. The curve $c(t)=X\exp(tX\T V)$ has $c(0)=X$ and velocity $XX\T V=V$ at $t=0$.
+
+\begin{definition}[Box-plus]\label{def:boxplus}
+Fix a retraction $\Ret$ on $M$ and a tangent basis $E_x$ at each $x\in M$. For $x\in M$ and $\theta\in\R^n$,
+\begin{equation*}
+  x\oplusR\theta=\Ret_x(E_x\theta).
+\end{equation*}
+\end{definition}
+
+The point $x\oplusR\theta$ lies on $M$. The vector $\theta$ is in $\R^n$, as in \cref{ch:esekf}.
+
+\begin{proposition}[Local inverse {\cite[Thm.~4.16]{Boumal2023}}]\label{prop:local-inverse}
+For each $x\in M$ there are an open set $U_x\subseteq\R^n$ containing $0$ and an open set $V_x\subseteq M$ containing $x$ such that $\theta\mapsto x\oplusR\theta$ is a bijection from $U_x$ onto $V_x$ with a smooth inverse.
+\end{proposition}
+
+The curve $t\mapsto x\oplusR t\theta$ has velocity $E_x\theta$ at $t=0$. So the differential of $\theta\mapsto x\oplusR\theta$ at $0$ is $E_x$, which is injective between spaces of dimension $n$. The cited inverse function theorem then gives \cref{prop:local-inverse}.
+
+\begin{definition}[Box-minus]\label{def:boxminus}
+Fix $U_x$ and $V_x$ as in \cref{prop:local-inverse}. For $y\in V_x$, the \emph{displacement} of $y$ from $x$ is the unique $\theta\in U_x$ with $x\oplusR\theta=y$. It is written $y\ominusR x$.
+\end{definition}
+
+The two operations undo each other:
+\begin{equation}\label{eq:boxplus-minus}
+  x\oplusR(y\ominusR x)=y\quad\text{for } y\in V_x,\qquad (x\oplusR\theta)\ominusR x=\theta\quad\text{for }\theta\in U_x .
+\end{equation}
+In particular, $x\oplusR0=x$ and $x\ominusR x=0$.
+
+The map $y\mapsto y\ominusR x$ gives each point near $x$ coordinates in $\R^n$, centered at $x$. In the language of \cref{app:abstract}, it is a chart.
+
+On $\R^n$, with $\Ret_x(v)=x+v$ and $E_x=I_n$, take $U_x=V_x=\R^n$. Then
+\begin{equation*}
+  x\oplusR\theta=x+\theta,\qquad y\ominusR x=y-x .
+\end{equation*}
+These are the displacements of \cref{tab:disp}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.5\textwidth]{figs/fig_retraction.pdf}
+  \caption{The retraction on the sphere, in the plane through the origin, $x$ and $v$. The step $x+v$ leaves the sphere. Scaling it back gives $x\oplusR\theta$, with $\theta$ the coordinates of $v$. The point $x\oplusR\theta$ always lies in the hemisphere centered at $x$.}
+  \label{fig:retraction}
+\end{figure}
+
+On the sphere, with the basis \cref{eq:basis-s2},
+\begin{equation*}
+  x\oplusR\theta=\frac{x+E_x\theta}{\sqrt{1+\norm\theta^2}} .
+\end{equation*}
+Take $U_x=\R^2$ and let $V_x=\{y\in S^2: x\T y>0\}$ be the open hemisphere centered at $x$. Then
+\begin{equation*}
+  y\ominusR x=\frac{E_x\T y}{x\T y} .
+\end{equation*}
+To check this, apply $x\T$ and $E_x\T$ to $x\oplusR\theta$. They give $1/\sqrt{1+\norm\theta^2}$ and $\theta/\sqrt{1+\norm\theta^2}$, and the ratio is $\theta$.
+
+On $SO(3)$, with $E_X\theta=-X[\theta\times]$,
+\begin{equation*}
+  X\oplusR\theta=X\exp(-[\theta\times]) .
+\end{equation*}
+The matrix $\exp(-[\theta\times])$ is the rotation by the angle $\norm\theta$ about the axis $\theta$, by Rodrigues' formula. Take $U_X=\{\theta:\norm\theta<\pi\}$. Then $V_X$ is the set of $Y\in SO(3)$ such that $X\T Y$ is not a rotation by the angle $\pi$, and $Y\ominusR X$ is the unique $\theta$ with $\norm\theta<\pi$ and $\exp(-[\theta\times])=X\T Y$.
+
+Displacements also give a way to compute the matrix of a differential. Near $0$, the map $\theta\mapsto F(x\oplusR\theta)\ominusR F(x)$ goes from $\R^n$ to $\R^{n'}$, so it has an ordinary Jacobian matrix.
+
+\begin{proposition}[Matrix of a differential through displacements]\label{prop:diff-disp}
+Let $F:M\to M'$ be smooth. Fix $\oplusR$ on $M$ from $\Ret$ and $E$, and $\oplusR$ on $M'$ from $\Ret'$ and $E'$. Then $[\dd F_x]$ is the Jacobian matrix at $\theta=0$ of
+\begin{equation*}
+  \theta\mapsto F(x\oplusR\theta)\ominusR F(x) .
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+The map is defined near $\theta=0$, because $F(x\oplusR\theta)$ is near $F(x)$ when $\theta$ is near $0$.
+
+Fix $\theta\in\R^n$. The curve $c(t)=x\oplusR t\theta$ has $c(0)=x$ and velocity $E_x\theta$ at $t=0$. By \cref{def:differential}, the curve $F\circ c$ has velocity
+\begin{equation*}
+  \dd F_x(E_x\theta)=E'_{F(x)}[\dd F_x]\,\theta
+\end{equation*}
+at $t=0$.
+
+Let $b(y)=y\ominusR F(x)$ on $V_{F(x)}$. By \cref{eq:boxplus-minus}, $b(F(x)\oplusR\theta')=\theta'$ for $\theta'$ near $0$. Differentiate along $t\mapsto F(x)\oplusR t\theta'$ at $t=0$. This gives $\dd b_{F(x)}(E'_{F(x)}\theta')=\theta'$.
+
+The curve $t\mapsto b(F(c(t)))$ is $t\mapsto F(x\oplusR t\theta)\ominusR F(x)$. By \cref{def:differential} applied to $b$, its velocity at $t=0$ is
+\begin{equation*}
+  \dd b_{F(x)}\bigl(E'_{F(x)}[\dd F_x]\,\theta\bigr)=[\dd F_x]\,\theta .
+\end{equation*}
+This velocity is the derivative of the map along $\theta$ at $0$. It equals $[\dd F_x]\theta$ for every $\theta$, so $[\dd F_x]$ is the Jacobian matrix.
+\end{proof}
+
+On $SO(3)$, take again $h(X)=Xb$, with values in $\R^3$. Then
+\begin{equation*}
+  h(X\oplusR\theta)\ominusR h(X)=X\exp(-[\theta\times])b-Xb .
+\end{equation*}
+Its derivative at $0$ along $\theta$ is $-X[\theta\times]b=X[b\times]\theta$. This agrees with $[\dd h_X]=X[b\times]$.
+
+\section{Random points}\label{sec:random-points}
+
+A subset of $M$ is \emph{open in $M$} if it is $M\cap U$ for some open set $U\subseteq\R^N$.
+
+\begin{definition}[Borel sets and random points]\label{def:random-point}
+\leavevmode
+\begin{itemize}
+  \item The \emph{Borel $\sigma$-algebra} of $M$ is the smallest $\sigma$-algebra on $M$ that contains every set open in $M$. Its elements are the \emph{Borel sets} of $M$.
+  \item A \emph{random point} in $M$ is a function $x:\Omega\to M$ such that $\{\omega\in\Omega:x(\omega)\in A\}\in\F$ for every Borel set $A$ of $M$.
+\end{itemize}
+\end{definition}
+
+The smallest $\sigma$-algebra containing a collection of sets is the intersection of all $\sigma$-algebras that contain it. A random point in $\R^n$ is the same as a random vector in $\R^n$.
+
+Densities on $\R^n$ are taken with respect to volume. On $M$ the matching notion is surface measure.
+
+\begin{definition}[Measure and local parametrization]\label{def:parametrization}
+\leavevmode
+\begin{itemize}
+  \item A \emph{measure} on the Borel sets of $M$ is a function $\mu$ from the Borel sets to $[0,\infty]$ with $\mu(\emptyset)=0$ and $\mu\bigl(\bigcup_{i=1}^\infty A_i\bigr)=\sum_{i=1}^\infty\mu(A_i)$ for pairwise disjoint $A_1,A_2,\ldots$.
+  \item A \emph{local parametrization} of $M$ is a smooth map $\gamma:W\to M$, on an open set $W\subseteq\R^n$, that is a bijection onto a set open in $M$ and has a smooth inverse.
+  \item The \emph{area factor} of $\gamma$ is $J_\gamma(\theta)=\sqrt{\det\bigl(\Gamma(\theta)\T\Gamma(\theta)\bigr)}$, where $\Gamma(\theta)$ is the $N\times n$ Jacobian matrix of $\gamma$ at $\theta$.
+\end{itemize}
+\end{definition}
+
+The area factor is positive, because $\Gamma(\theta)$ is injective. It is the factor by which $\gamma$ stretches small volumes near $\theta$.
+
+\begin{theorem}[Surface measure {\cite[Ch.~16]{Lee2013}}]\label{thm:surface}
+There is a unique measure $\sigma$ on the Borel sets of $M$ such that
+\begin{equation*}
+  \sigma(\gamma(B))=\int_B J_\gamma(\theta)\,\dd\theta
+\end{equation*}
+for every local parametrization $\gamma:W\to M$ and every Borel set $B\subseteq W$. For every integrable $g$,
+\begin{equation}\label{eq:surface-int}
+  \int_{\gamma(W)}g\,\dd\sigma=\int_W g(\gamma(\theta))\,J_\gamma(\theta)\,\dd\theta .
+\end{equation}
+\end{theorem}
+
+The measure $\sigma$ is the \emph{surface measure} of $M$. On $\R^n$ it is volume, since $\gamma(\theta)=\theta$ has area factor $1$.
+
+On the sphere, the longitude-latitude map \cref{eq:lonlat} on $W=(-\pi,\pi)\times(-\pi/2,\pi/2)$ is a local parametrization with area factor $\cos\beta$. It misses only half of a great circle, a set of surface measure zero. So
+\begin{equation*}
+  \int_{S^2}g\,\dd\sigma=\int_{-\pi}^{\pi}\int_{-\pi/2}^{\pi/2}g(x)\cos\beta\,\dd\beta\,\dd\lambda ,
+\end{equation*}
+with $x$ given by \cref{eq:lonlat}. The area of the sphere is $4\pi$.
+
+On $SO(3)$, the map $\theta\mapsto X\oplusR\theta$ on $\norm\theta<\pi$ has area factor
+\begin{equation*}
+  J(\theta)=2^{3/2}\,\frac{2(1-\cos\norm\theta)}{\norm\theta^2},
+\end{equation*}
+which tends to $2^{3/2}$ as $\theta\to0$. The factor $2^{3/2}$ comes from the inner product $\tr(A\T B)$, since $\tr([\theta\times]\T[\theta\times])=2\norm\theta^2$. Integrating $J$ gives the volume $16\sqrt2\,\pi^2$ of $SO(3)$. Both were checked numerically.
+
+\begin{definition}[Density on a manifold]\label{def:density-m}
+A random point $x$ in $M$ has \emph{density} $p:M\to[0,\infty)$ if
+\begin{equation*}
+  \Prob(x\in A)=\int_A p\,\dd\sigma\qquad\text{for every Borel set }A\text{ of }M .
+\end{equation*}
+\end{definition}
+
+The standing assumption of \cref{ch:prob} extends to random points. Every random point has a density with respect to surface measure. So does every finite collection of random points and random vectors, with respect to the surface measure of the product.
+
+Marginals, conditional densities and Bayes' rule carry over unchanged. Integrals over $\R^n$ become integrals over $M$ with respect to $\sigma$.
+
+The mean does not carry over. The integral $\int_M x\,p(x)\,\dd\sigma$ is a point of $\R^N$, and in general it is not on $M$. For the uniform density on the sphere it is the origin.
+
+Displacements replace the mean. Fix $\oplusR$ on $M$.
+
+\begin{definition}[Mean and covariance at a base point]\label{def:base-point}
+Let $\hat x\in M$, and let $x$ be a random point with $\Prob(x\in V_{\hat x})=1$. The displacement $x\ominusR\hat x$ is then a random vector in $\R^n$.
+\begin{itemize}
+  \item The random point $x$ is \emph{centered at} $\hat x$ if $\E[x\ominusR\hat x]=0$.
+  \item The \emph{covariance of $x$ at $\hat x$} is the covariance of $x\ominusR\hat x$.
+\end{itemize}
+\end{definition}
+
+Both notions depend on the retraction and on the tangent bases. On $\R^n$, $x\ominusR\hat x=x-\hat x$. Then $x$ is centered at $\hat x$ exactly when $\hat x=\E[x]$, and the covariance at $\hat x$ is the covariance of \cref{ch:prob}.
+
+\begin{proposition}[Density of a displacement]\label{prop:disp-density}
+Let $\hat x\in M$, and let $J$ be the area factor of $\theta\mapsto\hat x\oplusR\theta$ on $U_{\hat x}$.
+\begin{enumerate}[label=(\roman*)]
+  \item If $x$ has density $p$ and $\Prob(x\in V_{\hat x})=1$, then $x\ominusR\hat x$ has density $\theta\mapsto p(\hat x\oplusR\theta)\,J(\theta)$ on $U_{\hat x}$, and $0$ outside.
+  \item If $\delta$ is a random vector with density $q$ and $\Prob(\delta\in U_{\hat x})=1$, then $\hat x\oplusR\delta$ has density $y\mapsto q(y\ominusR\hat x)/J(y\ominusR\hat x)$ on $V_{\hat x}$, and $0$ outside.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By \cref{prop:local-inverse}, $\gamma(\theta)=\hat x\oplusR\theta$ is a local parametrization from $U_{\hat x}$ onto $V_{\hat x}$.
+
+(i) Let $B\subseteq U_{\hat x}$ be a Borel set. The displacement $x\ominusR\hat x$ lies in $B$ exactly when $x$ lies in $\gamma(B)$. By \cref{eq:surface-int},
+\begin{equation*}
+  \Prob(x\ominusR\hat x\in B)=\int_{\gamma(B)}p\,\dd\sigma=\int_B p(\gamma(\theta))\,J(\theta)\,\dd\theta .
+\end{equation*}
+
+(ii) Let $A\subseteq V_{\hat x}$ be a Borel set. The point $\hat x\oplusR\delta$ lies in $A$ exactly when $\delta$ lies in $\gamma^{-1}(A)$. Apply \cref{eq:surface-int} to $g(y)=q(y\ominusR\hat x)/J(y\ominusR\hat x)$:
+\begin{equation*}
+  \int_A g\,\dd\sigma=\int_{\gamma^{-1}(A)}q(\theta)\,\dd\theta=\Prob(\delta\in\gamma^{-1}(A))=\Prob(\hat x\oplusR\delta\in A).\qedhere
+\end{equation*}
+\end{proof}
+
+\begin{definition}[Concentrated Gaussian]\label{def:conc-gauss}
+Let $\hat x\in M$, and let $P$ be a symmetric positive definite $n\times n$ matrix. A random point $x$ is a \emph{concentrated Gaussian} with mean $\hat x$ and covariance $P$ if
+\begin{equation*}
+  x=\hat x\oplusR\delta,\qquad \delta\sim\N(0,P).
+\end{equation*}
+\end{definition}
+
+On $\R^n$, this is the Gaussian $x\sim\N(\hat x,P)$.
+
+On the sphere, $U_{\hat x}=\R^2$, so $x\ominusR\hat x=\delta$ for every value of $\delta$. Hence $x$ is centered at $\hat x$, with covariance $P$ at $\hat x$. By \cref{prop:disp-density}(ii), the area factor $(1+\norm\theta^2)^{-3/2}$ of $\theta\mapsto\hat x\oplusR\theta$ gives the density
+\begin{equation*}
+  p(y)=\N(y\ominusR\hat x\given 0,P)\,\bigl(1+\norm{y\ominusR\hat x}^2\bigr)^{3/2}
+\end{equation*}
+on the hemisphere centered at $\hat x$, and $0$ on the other hemisphere. This density was checked numerically to integrate to $1$. \Cref{fig:conc-gauss} shows samples.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_conc_gauss.pdf}
+  \caption{A concentrated Gaussian on the sphere, with $\hat x$ at longitude $0.6$ and latitude $0.55$ and $P=\operatorname{diag}(0.30^2,0.12^2)$. Left: samples of $\delta$. Right: the points $\hat x\oplusR\delta$. The spread is larger in longitude, as in $P$.}
+  \label{fig:conc-gauss}
+\end{figure}
+
+On $SO(3)$, $U_{\hat X}$ is the open ball of radius $\pi$, and $\delta$ can leave it. Then $X\ominusR\hat X$ differs from $\delta$. It is the unique vector of length less than $\pi$ that gives the same rotation $\exp(-[\delta\times])$.
+
+The random point is still centered at $\hat X$. The displacement $X\ominusR\hat X$ is an odd function of $\delta$, and $\delta$ is symmetric about $0$, so its mean is $0$. Its covariance is close to $P$ when $\Prob(\norm\delta\ge\pi)$ is small.
+
+The name \emph{concentrated} refers to this regime, where $P$ is small compared with $U_{\hat x}$. A numerical check with standard deviations $(0.3,0.21,0.15)$ gave a relative covariance gap of about $1\%$. With five times these values, $\Prob(\norm\delta\ge\pi)\approx0.07$ and the gap was about $14\%$.

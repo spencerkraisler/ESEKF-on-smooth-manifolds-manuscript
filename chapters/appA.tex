@@ -1,0 +1,91 @@
+\chapter{Abstract Smooth Manifolds}\label{app:abstract}
+
+\section{Smooth manifolds}\label{sec:app-manifolds}
+
+A \emph{topology} on a set $M$ is a collection of subsets of $M$, called \emph{open sets}, that contains $\emptyset$ and $M$ and is closed under arbitrary unions and finite intersections. A \emph{homeomorphism} is a continuous bijection with a continuous inverse.
+
+\begin{definition}[Topological manifold {\cite[Ch.~1]{Lee2013}}]
+A \emph{topological manifold} of dimension $n$ is a set $M$ with a topology such that
+\begin{enumerate}[label=(\roman*)]
+  \item distinct points have disjoint open neighborhoods;
+  \item there is a countable collection of open sets such that every open set is a union of sets from it;
+  \item every point has an open neighborhood that is homeomorphic to an open subset of $\R^n$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Chart and atlas {\cite[Ch.~1]{Lee2013}}]
+Let $M$ be a topological manifold of dimension $n$.
+\begin{itemize}
+  \item A \emph{chart} is a pair $(U,\kappa)$, where $U\subseteq M$ is open and $\kappa:U\to\R^n$ is a homeomorphism onto an open set.
+  \item Two charts $(U,\kappa)$ and $(U',\kappa')$ are \emph{smoothly compatible} if $U\cap U'=\emptyset$, or if the \emph{transition map} $\kappa'\circ\kappa^{-1}$, from $\kappa(U\cap U')$ to $\kappa'(U\cap U')$, is smooth with a smooth inverse.
+  \item A \emph{smooth atlas} is a collection of pairwise smoothly compatible charts whose domains cover $M$.
+  \item A smooth atlas is \emph{maximal} if it is not contained in a larger smooth atlas. A maximal smooth atlas is a \emph{smooth structure}.
+\end{itemize}
+\end{definition}
+
+\begin{definition}[Smooth manifold {\cite[Ch.~1]{Lee2013}}]
+A \emph{smooth manifold} is a topological manifold together with a smooth structure. The charts of the smooth structure are \emph{smooth charts}.
+\end{definition}
+
+\begin{proposition}[Smooth structure from an atlas {\cite[Prop.~1.17]{Lee2013}}]
+Every smooth atlas is contained in a unique maximal smooth atlas.
+\end{proposition}
+
+So a smooth manifold is specified by any one smooth atlas.
+
+\begin{definition}[Smooth map {\cite[Ch.~2]{Lee2013}}]
+Let $M$ and $M'$ be smooth manifolds. A map $F:M\to M'$ is \emph{smooth} if for each $p\in M$ there are smooth charts $(U,\kappa)$ containing $p$ and $(U',\kappa')$ containing $F(p)$ such that $F(U)\subseteq U'$ and $\kappa'\circ F\circ\kappa^{-1}$ is smooth on $\kappa(U)$.
+\end{definition}
+
+A \emph{smooth function} is a smooth map $f:M\to\R$. The smooth functions form a vector space $C^\infty(M)$, and the product $fg$ of two smooth functions is smooth.
+
+\section{Tangent vectors as derivations}\label{sec:app-tangent}
+
+\begin{definition}[Derivation and tangent space {\cite[Ch.~3]{Lee2013}}]
+Let $M$ be a smooth manifold and $p\in M$.
+\begin{itemize}
+  \item A \emph{derivation} at $p$ is a linear map $v:C^\infty(M)\to\R$ such that
+  \begin{equation*}
+    v(fg)=f(p)\,v(g)+g(p)\,v(f)\qquad\text{for all }f,g\in C^\infty(M).
+  \end{equation*}
+  \item The \emph{tangent space} $T_pM$ is the vector space of derivations at $p$. Its elements are \emph{tangent vectors}.
+\end{itemize}
+\end{definition}
+
+A derivation is a rule for differentiating functions at $p$ in one direction. The product rule is all that is asked of it.
+
+\begin{proposition}[Dimension of the tangent space {\cite[Prop.~3.10]{Lee2013}}]
+If $M$ has dimension $n$, then $T_pM$ has dimension $n$ for every $p\in M$.
+\end{proposition}
+
+\begin{definition}[Differential {\cite[Ch.~3]{Lee2013}}]
+Let $F:M\to M'$ be smooth and $p\in M$. The \emph{differential} of $F$ at $p$ is the linear map $\dd F_p:T_pM\to T_{F(p)}M'$ given by
+\begin{equation*}
+  \bigl(\dd F_p(v)\bigr)(f)=v(f\circ F)\qquad\text{for } f\in C^\infty(M').
+\end{equation*}
+\end{definition}
+
+\begin{definition}[Velocity of a curve {\cite[Ch.~3]{Lee2013}}]
+Let $c:I\to M$ be a smooth curve, on an open interval $I$ containing $0$. Its \emph{velocity} at $0$ is the derivation at $c(0)$ given by
+\begin{equation*}
+  c'(0)f=\frac{\dd}{\dd t}\,f(c(t))\Big|_{t=0}\qquad\text{for } f\in C^\infty(M).
+\end{equation*}
+\end{definition}
+
+Every tangent vector is the velocity of some smooth curve \cite[Prop.~3.23]{Lee2013}. A differential maps velocities to velocities: $\dd F_p(c'(0))=(F\circ c)'(0)$ \cite[Prop.~3.24]{Lee2013}. These are the curve descriptions used in \cref{def:tangent,def:differential}.
+
+On a vector space the two kinds of tangent vector are matched directly. For $a\in\R^N$, each $w\in\R^N$ gives the derivation $f\mapsto\frac{\dd}{\dd t}f(a+tw)\big|_{t=0}$. This is an isomorphism from $\R^N$ onto $T_a\R^N$ \cite[Prop.~3.13]{Lee2013}.
+
+\section{Embedded submanifolds}\label{sec:app-embedded}
+
+Let $M\subseteq\R^N$ be an embedded submanifold in the sense of \cref{def:submanifold}. Give $M$ the topology of sets open in $M$.
+
+\begin{proposition}[Embedded submanifolds are smooth manifolds {\cite[Prop.~5.16, Thm.~5.8]{Lee2013}}]
+The set $M$ is a smooth manifold of dimension $n$. Its smooth structure is the only one for which $M$ is an embedded submanifold of $\R^N$ in the abstract sense \cite[Thm.~5.31]{Lee2013}.
+\end{proposition}
+
+The local defining functions of \cref{def:submanifold} are smooth submersions, so Lee's level-set criterion applies \cite[Prop.~5.16]{Lee2013}.
+
+For this smooth structure, the maps $y\mapsto y\ominusR x$ of \cref{def:boxminus}, on the sets $V_x$, are smooth charts. They are smooth bijections onto open subsets of $\R^n$ with smooth inverses.
+
+The tangent spaces also match. Let $\iota:M\to\R^N$ be the inclusion and $p\in M$. The differential $\dd\iota_p$, followed by the isomorphism $T_p\R^N\cong\R^N$, is an injective linear map from the derivations at $p$ into $\R^N$. It sends the velocity of a smooth curve $c$ to the ordinary derivative $\frac{\dd c}{\dd t}(0)$. Its image is therefore the tangent space $T_pM$ of \cref{def:tangent} \cite[Prop.~5.35]{Lee2013}. Under this identification, the differentials of the appendix are those of \cref{def:differential}.
