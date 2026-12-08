@@ -202,6 +202,31 @@ For additive noise, $g(x,q)=g(x)+q$, so $G_q=I$ and the lower-right block is $G_
   \label{fig:lin}
 \end{figure}
 
+\subsection*{Linear conditional expectation}
+
+The linear approximation produces only a mean and a covariance. The following estimate uses nothing else.
+
+\begin{definition}[Linear conditional expectation]\label{def:lce}
+Let $x$ in $\R^n$ and $y$ in $\R^d$ be random vectors with means $m_x$, $m_y$, covariances $P_{xx}$, $P_{yy}$, with $P_{yy}$ invertible, and \emph{cross-covariance} $P_{xy}=\E[(x-m_x)(y-m_y)\T]$. The \emph{linear conditional expectation} of $x$ given $y$ is
+\begin{equation}\label{eq:lce}
+  \widehat\E[x\given y]=m_x+P_{xy}P_{yy}^{-1}(y-m_y).
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Best affine estimate]\label{prop:lce}
+Let $\hat x=\widehat\E[x\given y]$. For every $n\times d$ matrix $B$ and every $a\in\R^n$,
+\begin{equation*}
+  \E\bigl[\norm{x-a-By}^2\bigr]=\E\bigl[\norm{x-\hat x}^2\bigr]+\E\bigl[\norm{\hat x-a-By}^2\bigr].
+\end{equation*}
+So $\hat x$ is the affine function of $y$ with the least mean-square error. Its error has covariance $P_{xx}-P_{xy}P_{yy}^{-1}P_{xy}\T$. If $x$ and $y$ are jointly Gaussian, $\widehat\E[x\given y]=\E[x\given y]$.
+\end{proposition}
+
+\begin{proof}
+The error $x-\hat x$ has mean zero and is uncorrelated with $y$: $\E[(x-\hat x)(y-m_y)\T]=P_{xy}-P_{xy}P_{yy}^{-1}P_{yy}=0$. Write $x-a-By=(x-\hat x)+(\hat x-a-By)$ and expand the square. The second term is an affine function of $y$, so the cross term vanishes. The error covariance is $\E[(x-\hat x)(x-\hat x)\T]=P_{xx}-2P_{xy}P_{yy}^{-1}P_{xy}\T+P_{xy}P_{yy}^{-1}P_{yy}P_{yy}^{-1}P_{xy}\T$, which simplifies to the stated matrix. In the Gaussian case, \cref{lem:cond} gives $\E[x\given y]=\hat x$.
+\end{proof}
+
+The conditional mean $\E[x\given y]$ needs the full joint density. The linear conditional expectation needs only the first two moments, and the linear approximation \cref{eq:lin-joint} supplies exactly these.
+
 \subsection*{The filter}
 
 The extended Kalman filter applies \cref{def:lin} to $f$ at $(\hat x_{k-1},0)$ and to $h$ at $(\hat x_k^-,0)$, with the Jacobian matrices
@@ -229,6 +254,8 @@ The \emph{extended Kalman filter} is the following recursion.
 \end{definition}
 
 With additive noise, $L_{k-1}=I$ and $M_k=I$, and \cref{def:ekf} is \cite[Alg.~5.4]{Sarkka2013}. \Cref{def:ekf} is derived in \cite[\S5.2]{Sarkka2013}: the linear approximation \cref{eq:lin-joint} of $f$ at $(\hat x_{k-1},0)$ turns \cref{eq:predict} into \cref{eq:ekf-predict}, and the linear approximation of $h$ at $(\hat x_k^-,0)$, followed by \cref{lem:cond}, turns \cref{eq:update} into \cref{eq:ekf-update}.
+
+The update is a linear conditional expectation. Given $y_{1:k-1}$, the linear approximation of the joint density of $x_k$ and $y_k$ has $m_x=\hat x_k^-$, $m_y=h(\hat x_k^-,0)$, $P_{xx}=P_k^-$, $P_{xy}=P_k^-H_k\T$ and $P_{yy}=S_k$. With these moments, \cref{eq:lce} gives $\hat x_k^-+P_k^-H_k\T S_k^{-1}\bigl(y_k-h(\hat x_k^-,0)\bigr)=\hat x_k^-+K_kz_k$, and the error covariance of \cref{prop:lce} is $P_k^--K_kS_kK_k\T$. For the linear model \cref{eq:linear} these moments are exact for any noise with the given means and covariances, Gaussian or not, so the Kalman filter is the best affine estimate of $x_k$ from $y_{1:k}$ even without Gaussian noise \cite[\S5.2]{Simon2006}.
 
 The outputs $\hat x_k$ and $P_k$ of the recursion approximate the conditional mean and covariance of $x_k$; we keep the same symbols for them. For linear $f$ and $h$ with additive noise the Taylor polynomials are exact, and the extended Kalman filter is the Kalman filter, \cref{thm:kf}.
 
