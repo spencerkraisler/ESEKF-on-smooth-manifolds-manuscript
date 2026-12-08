@@ -199,18 +199,18 @@ For a Markov sequence,
 \end{equation}
 \end{proposition}
 
-The Markov sequences of this book come from a state equation with additive noise.
+The Markov sequences of this book come from a state equation.
 
 \begin{proposition}[State equations are Markov]\label{prop:state-markov}
-Let $f:\R^n\to\R^n$ be continuous, and let $x_0,q_0,q_1,\dots$ be independent random vectors, with $q_{k-1}$ having density $p_{q_{k-1}}$. Then
+Let $f:\R^n\times\R^{n_q}\to\R^n$ be continuous, and let $x_0,q_0,q_1,\dots$ be independent random vectors, with $q_{k-1}$ in $\R^{n_q}$. Then
 \begin{equation}\label{eq:state}
-  x_k=f(x_{k-1})+q_{k-1}
+  x_k=f(x_{k-1},q_{k-1})
 \end{equation}
-defines a Markov sequence with transition density $p(x_k\given x_{k-1})=p_{q_{k-1}}\bigl(x_k-f(x_{k-1})\bigr)$.
+defines a Markov sequence. If the noise is additive, $f(x,q)=f(x)+q$, and $q_{k-1}$ has density $p_{q_{k-1}}$, the transition density is $p(x_k\given x_{k-1})=p_{q_{k-1}}\bigl(x_k-f(x_{k-1})\bigr)$.
 \end{proposition}
 
 \begin{proof}
-By induction, $x_{0:k-1}$ is a function of $x_0,q_0,\dots,q_{k-2}$, so it is independent of $q_{k-1}$. Fix $x_{0:k-1}$. Then $x_k$ is the constant $f(x_{k-1})$ plus $q_{k-1}$, whose density does not depend on $x_{0:k-1}$. Translating a density by a constant gives the stated transition density, and it depends on $x_{0:k-1}$ only through $x_{k-1}$.
+By induction, $x_{0:k-1}$ is a function of $x_0,q_0,\dots,q_{k-2}$, so it is independent of $q_{k-1}$. Fix $x_{0:k-1}$. Then $x_k=f(x_{k-1},q_{k-1})$ is a function of $x_{k-1}$ and $q_{k-1}$ alone, and the density of $q_{k-1}$ does not depend on $x_{0:k-1}$. So the conditional density of $x_k$ depends on $x_{0:k-1}$ only through $x_{k-1}$. With additive noise, $x_k$ is the constant $f(x_{k-1})$ plus $q_{k-1}$, and translating a density by a constant gives the stated transition density.
 \end{proof}
 
 \begin{example}[Scalar random walk]\label{ex:rw}
