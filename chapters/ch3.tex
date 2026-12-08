@@ -4,18 +4,18 @@
 
 In this section the states and outputs follow the Gaussian state-space model \cref{eq:model}, and $\hat x_k^-$, $\hat x_k$, $P_k^-$, $P_k$ are the conditional means and covariances of \cref{ch:bayes}.
 
-\begin{definition}[Errors and estimated error]\label{def:errors}
+\begin{definition}[Errors and correction]\label{def:errors}
 The \emph{predicted error} and the \emph{filtered error} are
 \begin{equation*}
   \delta x_k^-=x_k-\hat x_k^-,\qquad \delta x_k=x_k-\hat x_k,
 \end{equation*}
-for $k\ge1$ and, for the filtered error, also $k=0$. The \emph{estimated error} is the conditional mean of the predicted error,
+for $k\ge1$ and, for the filtered error, also $k=0$. The \emph{correction} is the conditional mean of the predicted error,
 \begin{equation*}
   \delta\hat x_k=\E[\delta x_k^-\given y_{1:k}] .
 \end{equation*}
 \end{definition}
 
-The errors involve the hidden state $x_k$. The estimated error is a conditional mean, so it is a function of the outputs $y_{1:k}$, and a random vector in the same sense as $\hat x_k$.
+The errors involve the hidden state $x_k$. The correction is a conditional mean, so it is a function of the outputs $y_{1:k}$, and a random vector in the same sense as $\hat x_k$.
 
 \begin{proposition}[Error relations]\label{prop:error}
 For every $k\ge1$,
@@ -45,7 +45,7 @@ Given $y_{1:k-1}$, the predicted error has density $v\mapsto p(\hat x_k^-+v\give
     \draw[dsp] (3,-1.45) -- node[below]{$\delta x_k^-$} (7.6,-1.45);
     \foreach \x in {3,5.6,7.6} \draw[gray,densely dotted] (\x,-0.15) -- (\x,-1.45);
   \end{tikzpicture}
-  \caption{One filter cycle on the real line. Prediction moves the estimate from $\hat x_{k-1}$ to $\hat x_k^-$. The predicted error $\delta x_k^-$ splits into the estimated error $\delta\hat x_k$, which the outputs determine, and the filtered error $\delta x_k$. The hidden state is the open circle.}
+  \caption{One filter cycle on the real line. Prediction moves the estimate from $\hat x_{k-1}$ to $\hat x_k^-$. The predicted error $\delta x_k^-$ splits into the correction $\delta\hat x_k$, which the outputs determine, and the filtered error $\delta x_k$. The hidden state is the open circle.}
   \label{fig:cycle}
 \end{figure}
 
@@ -59,7 +59,7 @@ The filters of this chapter also use the \emph{innovation} $z_k=y_k-h(\hat x_k^-
     \midrule
     $\delta x_k^-$ & $x_k-\hat x_k^-$ & predicted error & $\R^n$ & no\\
     $\delta x_k$ & $x_k-\hat x_k$ & filtered error & $\R^n$ & no\\
-    $\delta\hat x_k$ & $\hat x_k-\hat x_k^-$ & estimated error & $\R^n$ & yes\\
+    $\delta\hat x_k$ & $\hat x_k-\hat x_k^-$ & correction & $\R^n$ & yes\\
     $z_k$ & $y_k-h(\hat x_k^-,0)$ & innovation & $\R^d$ & yes\\
     \bottomrule
   \end{tabular}
@@ -108,7 +108,7 @@ The \emph{error-state Kalman filter} is the following recursion.
 \end{description}
 \end{definition}
 
-The step $\delta\hat x_k=K_kz_k$ is the \emph{error update}: it estimates the predicted error from the innovation. The step $\hat x_k=\hat x_k^-+\delta\hat x_k$ is the \emph{injection}: it moves the estimate by the estimated error. No step of the recursion sets anything to zero. Measured from $\hat x_k$, the filtered error $\delta x_k=\delta x_k^--\delta\hat x_k$ has conditional mean zero; this re-centering is the \emph{reset}.
+The step $\delta\hat x_k=K_kz_k$ is the \emph{error update}: it estimates the predicted error from the innovation. The step $\hat x_k=\hat x_k^-+\delta\hat x_k$ is the \emph{injection}: it moves the estimate by the correction. No step of the recursion sets anything to zero. Measured from $\hat x_k$, the filtered error $\delta x_k=\delta x_k^--\delta\hat x_k$ has conditional mean zero; this re-centering is the \emph{reset}.
 
 \begin{theorem}[Error-state Kalman filter]\label{thm:eskf}
 For the linear model \cref{eq:linear}, the conditional densities of the errors are Gaussian,
@@ -146,7 +146,7 @@ For the random walk of \cref{ex:rw-kf}, the error model \cref{eq:err-linear} is
 \begin{equation*}
   \delta x_k^-=\delta x_{k-1}+q_{k-1},\qquad z_k=\delta x_k^-+r_k .
 \end{equation*}
-The error is itself a random walk observed in noise, and the innovation is its output. The estimated error is $\delta\hat x_k=K_kz_k$ with $K_k=P_k^-/(P_k^-+R)$. \Cref{fig:rw-error} shows the first step. The predicted density of $x_1$ is centered at $\hat x_1^-=0$. The output $y_1=1.77$ gives $\delta\hat x_1=1.20$, so the density of $\delta x_1^-$ given $y_1$ is centered at $1.20$. Measured from $\hat x_1$, the filtered error $\delta x_1$ has this density translated back to mean $0$; this is the reset.
+The error is itself a random walk observed in noise, and the innovation is its output. The correction is $\delta\hat x_k=K_kz_k$ with $K_k=P_k^-/(P_k^-+R)$. \Cref{fig:rw-error} shows the first step. The predicted density of $x_1$ is centered at $\hat x_1^-=0$. The output $y_1=1.77$ gives $\delta\hat x_1=1.20$, so the density of $\delta x_1^-$ given $y_1$ is centered at $1.20$. Measured from $\hat x_1$, the filtered error $\delta x_1$ has this density translated back to mean $0$; this is the reset.
 \end{example}
 
 \begin{figure}[ht]
@@ -217,7 +217,7 @@ For the rotating angle of \cref{ex:angle-ekf}, the error dynamics and error outp
 \begin{equation*}
   \varphi_k(v,q)=v+q,\qquad \psi_k(v,r)=\begin{bmatrix}\cos(\hat\theta_k^-+v)-\cos\hat\theta_k^-\\ \sin(\hat\theta_k^-+v)-\sin\hat\theta_k^-\end{bmatrix}+r .
 \end{equation*}
-The error dynamics are exactly linear, with $A_{k-1}=L_{k-1}=1$. All the nonlinearity is in $\psi_k$. The curve $v\mapsto\psi_k(v,0)$ is the unit circle translated so that the predicted output $h(\hat\theta_k^-,0)$ sits at the origin, and its Jacobian matrix at $v=0$ is the tangent direction $H_k=(-\sin\hat\theta_k^-,\cos\hat\theta_k^-)$. With $M_k=I_2$, the estimated error is
+The error dynamics are exactly linear, with $A_{k-1}=L_{k-1}=1$. All the nonlinearity is in $\psi_k$. The curve $v\mapsto\psi_k(v,0)$ is the unit circle translated so that the predicted output $h(\hat\theta_k^-,0)$ sits at the origin, and its Jacobian matrix at $v=0$ is the tangent direction $H_k=(-\sin\hat\theta_k^-,\cos\hat\theta_k^-)$. With $M_k=I_2$, the correction is
 \begin{equation*}
   \delta\hat x_k=\frac{P_k^-}{P_k^-+\sigma^2}\,H_k\T z_k ,
 \end{equation*}
@@ -227,13 +227,13 @@ the component of the innovation along this tangent direction, scaled. \Cref{fig:
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.55\textwidth]{figs/fig_error_output.pdf}
-  \caption{The error output map of \cref{ex:angle-esekf} with $\hat\theta_k^-=0.8$. Black: the curve $v\mapsto\psi_k(v,0)$, the unit circle translated so that the predicted output sits at the origin. Blue line: its linearization $H_kv$. An innovation $z_k$ (red) is projected onto the tangent line; the estimated error is $\delta\hat x_k=\frac{P_k^-}{P_k^-+\sigma^2}H_k\T z_k$.}
+  \caption{The error output map of \cref{ex:angle-esekf} with $\hat\theta_k^-=0.8$. Black: the curve $v\mapsto\psi_k(v,0)$, the unit circle translated so that the predicted output sits at the origin. Blue line: its linearization $H_kv$. An innovation $z_k$ (red) is projected onto the tangent line; the correction is $\delta\hat x_k=\frac{P_k^-}{P_k^-+\sigma^2}H_k\T z_k$.}
   \label{fig:error-output}
 \end{figure}
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{figs/fig_angle_esekf.pdf}
-  \caption{The error-state extended Kalman filter for the rotating angle, \cref{ex:angle-esekf}, with the parameters of \cref{fig:angle-ekf}, over the first $40$ steps. The estimated error $\delta\hat x_k$ is the part of the predicted error $\delta x_k^-$ that the output $y_k$ reveals. While $P_k^-$ is large it follows $\delta x_k^-$; once $P_k^-$ is small compared with $\sigma^2$, each output reveals little and $\delta\hat x_k$ stays near zero.}
+  \caption{The error-state extended Kalman filter for the rotating angle, \cref{ex:angle-esekf}, with the parameters of \cref{fig:angle-ekf}, over the first $40$ steps. The correction $\delta\hat x_k$ is the part of the predicted error $\delta x_k^-$ that the output $y_k$ reveals. While $P_k^-$ is large it follows $\delta x_k^-$; once $P_k^-$ is small compared with $\sigma^2$, each output reveals little and $\delta\hat x_k$ stays near zero.}
   \label{fig:angle-esekf}
 \end{figure}
