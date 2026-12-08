@@ -22,7 +22,12 @@ For every $k\ge1$,
 \begin{equation}\label{eq:three}
   x_k=\hat x_k^-+\delta x_k^-,\qquad \hat x_k=\hat x_k^-+\delta\hat x_k,\qquad \delta x_k^-=\delta\hat x_k+\delta x_k .
 \end{equation}
-Given $y_{1:k-1}$, the predicted error has density $v\mapsto p(\hat x_k^-+v\given y_{1:k-1})$, mean $0$ and covariance $P_k^-$. Given $y_{1:k}$, the filtered error has density $v\mapsto p(\hat x_k+v\given y_{1:k})$, mean $0$ and covariance $P_k$, and the predicted error has mean $\delta\hat x_k$ and covariance $P_k$.
+The conditional densities of the errors are those of the state, translated:
+\begin{enumerate}[label=(\roman*)]
+  \item given $y_{1:k-1}$, the predicted error has density $v\mapsto p(\hat x_k^-+v\given y_{1:k-1})$, mean $0$ and covariance $P_k^-$;
+  \item given $y_{1:k}$, the filtered error has density $v\mapsto p(\hat x_k+v\given y_{1:k})$, mean $0$ and covariance $P_k$;
+  \item given $y_{1:k}$, the predicted error has mean $\delta\hat x_k$ and covariance $P_k$.
+\end{enumerate}
 \end{proposition}
 
 
@@ -49,7 +54,11 @@ Given $y_{1:k-1}$, the predicted error has density $v\mapsto p(\hat x_k^-+v\give
   \label{fig:cycle}
 \end{figure}
 
-The filters of this chapter also use the \emph{innovation} $z_k=y_k-h(\hat x_k^-,0)$, as in \cref{thm:kf,def:ekf}. \Cref{tab:disp} lists the four differences met so far. Each is the difference of two points of the state space $\R^n$ or the output space $\R^d$. We call such a difference a \emph{displacement}. An error is a displacement that involves the hidden state.
+The filters of this chapter also use the \emph{innovation} $z_k=y_k-h(\hat x_k^-,0)$, as in \cref{thm:kf,def:ekf}.
+
+\Cref{tab:disp} lists the four differences met so far. Each is the difference of two points, either in the state space $\R^n$ or in the output space $\R^d$. We call such a difference a \emph{displacement}.
+
+An \emph{error} is a displacement that involves the hidden state. The predicted and filtered errors are errors. The correction and the innovation are not: they are functions of the outputs.
 
 \begin{table}[ht]
   \centering
@@ -108,7 +117,12 @@ The \emph{error-state Kalman filter} is the following recursion.
 \end{description}
 \end{definition}
 
-The step $\delta\hat x_k=K_kz_k$ is the \emph{error update}: it estimates the predicted error from the innovation. The step $\hat x_k=\hat x_k^-+\delta\hat x_k$ is the \emph{injection}: it moves the estimate by the correction. No step of the recursion sets anything to zero. Measured from $\hat x_k$, the filtered error $\delta x_k=\delta x_k^--\delta\hat x_k$ has conditional mean zero; this re-centering is the \emph{reset}.
+The update has three parts, each with a name.
+\begin{itemize}
+  \item The \emph{error update} $\delta\hat x_k=K_kz_k$ estimates the predicted error from the innovation.
+  \item The \emph{injection} $\hat x_k=\hat x_k^-+\delta\hat x_k$ moves the estimate by the correction.
+  \item The \emph{reset} is not a computation. After the injection, the error is measured from $\hat x_k$ instead of $\hat x_k^-$. Measured this way, the filtered error $\delta x_k=\delta x_k^--\delta\hat x_k$ has conditional mean zero.
+\end{itemize}
 
 \begin{theorem}[Error-state Kalman filter]\label{thm:eskf}
 For the linear model \cref{eq:linear}, the conditional densities of the errors are Gaussian,
@@ -128,7 +142,15 @@ and the quantities $\hat x_k^-$, $P_k^-$, $\delta\hat x_k$, $\hat x_k$, $P_k$ ar
 \begin{equation*}
   \begin{bmatrix}\delta x_k^-\\z_k\end{bmatrix}\sim\N\left(\begin{bmatrix}0\\0\end{bmatrix},\begin{bmatrix}P_k^-&P_k^-H_k\T\\H_kP_k^-&S_k\end{bmatrix}\right).
 \end{equation*}
-By \cref{prop:innov}, conditioning on $y_{1:k}$ is conditioning on $y_{1:k-1}$ and $z_k$. \Cref{lem:cond} gives $p(\delta x_k^-\given y_{1:k})=\N(\delta x_k^-\given K_kz_k,\,P_k^--K_kS_kK_k\T)$. Its mean is $\delta\hat x_k=K_kz_k$, the error update, and its covariance is $P_k$. By \cref{prop:error}, $\hat x_k=\hat x_k^-+\delta\hat x_k$, which is the injection. Given $y_{1:k}$, the filtered error $\delta x_k=\delta x_k^--\delta\hat x_k$ is the predicted error translated by the constant $\delta\hat x_k$, so $p(\delta x_k\given y_{1:k})=\N(\delta x_k\given0,P_k)$. Measured from $\hat x_k$, the filtered error has conditional mean zero; this is the reset, and it completes the induction.
+By \cref{prop:innov}, conditioning on $y_{1:k}$ is the same as conditioning on $y_{1:k-1}$ and $z_k$. So \cref{lem:cond} gives
+\begin{equation*}
+  p(\delta x_k^-\given y_{1:k})=\N(\delta x_k^-\given K_kz_k,\,P_k^--K_kS_kK_k\T).
+\end{equation*}
+Its mean is $\delta\hat x_k=K_kz_k$. This is the error update. Its covariance is $P_k$.
+
+By \cref{prop:error}, $\hat x_k=\hat x_k^-+\delta\hat x_k$. This is the injection.
+
+Given $y_{1:k}$, the correction $\delta\hat x_k$ is a constant. The filtered error $\delta x_k=\delta x_k^--\delta\hat x_k$ is the predicted error translated by this constant. So $p(\delta x_k\given y_{1:k})=\N(\delta x_k\given0,P_k)$. This is the reset, and it completes the induction.
 \end{proof}
 
 The reset is not a computation: measuring the error from $\hat x_k$ instead of $\hat x_k^-$ moves its conditional mean from $\delta\hat x_k$ to $0$ and leaves its covariance unchanged.
@@ -146,7 +168,11 @@ For the random walk of \cref{ex:rw-kf}, the error model \cref{eq:err-linear} is
 \begin{equation*}
   \delta x_k^-=\delta x_{k-1}+q_{k-1},\qquad z_k=\delta x_k^-+r_k .
 \end{equation*}
-The error is itself a random walk observed in noise, and the innovation is its output. The correction is $\delta\hat x_k=K_kz_k$ with $K_k=P_k^-/(P_k^-+R)$. \Cref{fig:rw-error} shows the first step. The predicted density of $x_1$ is centered at $\hat x_1^-=0$. The output $y_1=1.77$ gives $\delta\hat x_1=1.20$, so the density of $\delta x_1^-$ given $y_1$ is centered at $1.20$. Measured from $\hat x_1$, the filtered error $\delta x_1$ has this density translated back to mean $0$; this is the reset.
+The error is itself a random walk observed in noise, and the innovation is its output. The correction is $\delta\hat x_k=K_kz_k$ with $K_k=P_k^-/(P_k^-+R)$.
+
+\Cref{fig:rw-error} shows the first step. The predicted density of $x_1$ is centered at $\hat x_1^-=0$. The output $y_1=1.77$ gives the correction $\delta\hat x_1=1.20$. So the density of $\delta x_1^-$ given $y_1$ is centered at $1.20$.
+
+The filtered error $\delta x_1$ is measured from $\hat x_1$. Its density is the same density, translated back to mean $0$. This is the reset.
 \end{example}
 
 \begin{figure}[ht]
@@ -158,7 +184,9 @@ The error is itself a random walk observed in noise, and the innovation is its o
 
 \section{From the extended Kalman filter to the error-state extended Kalman filter}\label{sec:esekf}
 
-In this section the model is the Gaussian state-space model \cref{eq:model}. The estimates $\hat x_k^-$, $\hat x_k$ and covariances $P_k^-$, $P_k$ are the outputs of the extended Kalman filter, \cref{def:ekf}, and the errors $\delta x_k^-=x_k-\hat x_k^-$, $\delta x_k=x_k-\hat x_k$ and the innovation $z_k=y_k-h(\hat x_k^-,0)$ are defined with them.
+In this section the model is the Gaussian state-space model \cref{eq:model}. The estimates $\hat x_k^-$, $\hat x_k$ and the covariances $P_k^-$, $P_k$ are the outputs of the extended Kalman filter, \cref{def:ekf}.
+
+The errors $\delta x_k^-=x_k-\hat x_k^-$ and $\delta x_k=x_k-\hat x_k$ are measured from these estimates. So is the innovation $z_k=y_k-h(\hat x_k^-,0)$.
 
 \begin{definition}[Error dynamics and error output map]\label{def:err-transforms}
 The \emph{error dynamics} $\varphi_k$ and the \emph{error output map} $\psi_k$ at step $k$ are
@@ -197,7 +225,13 @@ The \emph{error-state extended Kalman filter} is the following recursion.
 \end{definition}
 
 \begin{proof}[Derivation of \cref{def:esekf}]
-Repeat the proof of \cref{thm:eskf} with the error model \cref{eq:err-model} in place of \cref{eq:err-linear} and the linear approximation, \cref{def:lin}, in place of \cref{lem:joint}. The two differences are the means and the noise terms. Applied to $\varphi_k$ and $\psi_k$ at the origin, \cref{def:lin} gives the means $\varphi_k(0,0)=0$ and $\psi_k(0,0)=0$, so the predicted error and the innovation again have approximate mean zero. By \cref{lem:err-model}, it gives the covariances $P_k^-$ and $S_k$ of \cref{eq:esekf-predict,eq:esekf-update}, with $L_{k-1}Q_{k-1}L_{k-1}\T$ and $M_kR_kM_k\T$ in place of $Q_{k-1}$ and $R_k$. Every other step holds with $\approx$ in place of $=$.
+Repeat the proof of \cref{thm:eskf}, with two substitutions. The error model \cref{eq:err-model} replaces \cref{eq:err-linear}. The linear approximation, \cref{def:lin}, replaces \cref{lem:joint}.
+
+Only the means and the noise terms change. Applied at the origin, \cref{def:lin} gives the means $\varphi_k(0,0)=0$ and $\psi_k(0,0)=0$. So the predicted error and the innovation again have approximate mean zero.
+
+By \cref{lem:err-model}, \cref{def:lin} gives the covariances $P_k^-$ and $S_k$ of \cref{eq:esekf-predict,eq:esekf-update}. The noise terms are $L_{k-1}Q_{k-1}L_{k-1}\T$ and $M_kR_kM_k\T$ in place of $Q_{k-1}$ and $R_k$.
+
+Every other step holds with $\approx$ in place of $=$.
 \end{proof}
 
 \begin{corollary}[The error-state extended Kalman filter is the extended Kalman filter]\label{thm:esekf-ekf}
@@ -217,7 +251,9 @@ For the rotating angle of \cref{ex:angle-ekf}, the error dynamics and error outp
 \begin{equation*}
   \varphi_k(v,q)=v+q,\qquad \psi_k(v,r)=\begin{bmatrix}\cos(\hat\theta_k^-+v)-\cos\hat\theta_k^-\\ \sin(\hat\theta_k^-+v)-\sin\hat\theta_k^-\end{bmatrix}+r .
 \end{equation*}
-The error dynamics are exactly linear, with $A_{k-1}=L_{k-1}=1$. All the nonlinearity is in $\psi_k$. The curve $v\mapsto\psi_k(v,0)$ is the unit circle translated so that the predicted output $h(\hat\theta_k^-,0)$ sits at the origin, and its Jacobian matrix at $v=0$ is the tangent direction $H_k=(-\sin\hat\theta_k^-,\cos\hat\theta_k^-)$. With $M_k=I_2$, the correction is
+The error dynamics are exactly linear, with $A_{k-1}=L_{k-1}=1$. All the nonlinearity is in $\psi_k$.
+
+The curve $v\mapsto\psi_k(v,0)$ is the unit circle, translated so that the predicted output $h(\hat\theta_k^-,0)$ sits at the origin. Its Jacobian matrix at $v=0$ is the tangent direction $H_k=(-\sin\hat\theta_k^-,\cos\hat\theta_k^-)$. With $M_k=I_2$, the correction is
 \begin{equation*}
   \delta\hat x_k=\frac{P_k^-}{P_k^-+\sigma^2}\,H_k\T z_k ,
 \end{equation*}

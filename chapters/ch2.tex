@@ -75,10 +75,14 @@ The \emph{Gaussian state-space model} is
 \begin{equation}\label{eq:model}
   x_k=f(x_{k-1},q_{k-1}),\qquad y_k=h(x_k,r_k),
 \end{equation}
-with continuous $f:\R^n\times\R^{n_q}\to\R^n$ and $h:\R^n\times\R^{d_r}\to\R^d$, and with $x_0\sim\N(\hat x_0,P_0)$, $q_{k-1}\sim\N(0,Q_{k-1})$ in $\R^{n_q}$ and $r_k\sim\N(0,R_k)$ in $\R^{d_r}$ all independent. The matrices $P_0$, $Q_{k-1}$, $R_k$ are positive definite. The noise is \emph{additive} if $f(x,q)=f(x)+q$ and $h(x,r)=h(x)+r$, with $f$ and $h$ on the right now maps of $x$ alone.
+with continuous maps $f:\R^n\times\R^{n_q}\to\R^n$ and $h:\R^n\times\R^{d_r}\to\R^d$. The initial state is $x_0\sim\N(\hat x_0,P_0)$. The \emph{process noise} is $q_{k-1}\sim\N(0,Q_{k-1})$ in $\R^{n_q}$, and the \emph{output noise} is $r_k\sim\N(0,R_k)$ in $\R^{d_r}$. The initial state and all the noises are independent. The matrices $P_0$, $Q_{k-1}$ and $R_k$ are positive definite.
+
+The noise is \emph{additive} if $f(x,q)=f(x)+q$ and $h(x,r)=h(x)+r$. On the right, $f$ and $h$ denote maps of $x$ alone.
 \end{definition}
 
-The Gaussian state-space model is a hidden Markov model: given $x_{0:k-1}$ and $y_{1:k-1}$, the state $x_k$ depends only on $x_{k-1}$ and the independent noise $q_{k-1}$, and given $x_{0:k}$ and $y_{1:k-1}$, the output $y_k$ depends only on $x_k$ and the independent noise $r_k$. With additive noise, the transition and output densities are
+The Gaussian state-space model is a hidden Markov model. Given the past states and outputs, the state $x_k$ depends only on $x_{k-1}$ and on the noise $q_{k-1}$, which is independent of the past. This is \cref{eq:hmm-markov}. In the same way, the output $y_k$ depends only on $x_k$ and on the independent noise $r_k$. This is \cref{eq:hmm-output}.
+
+With additive noise, the transition and output densities are
 \begin{equation*}
   p(x_k\given x_{k-1})=\N\bigl(x_k\given f(x_{k-1}),Q_{k-1}\bigr),\qquad p(y_k\given x_k)=\N\bigl(y_k\given h(x_k),R_k\bigr).
 \end{equation*}
@@ -155,7 +159,9 @@ For nonlinear $f$ or $h$, the predicted and filtering densities of \cref{thm:bay
 
 \subsection*{Linear approximation}
 
-Let $x\sim\N(m,P)$ in $\R^n$ and $q\sim\N(0,Q)$ be independent, and let $y=g(x,q)$ in $\R^d$. Let $g$ be differentiable. In general $y$ is not Gaussian. A Gaussian approximation is formed as follows. Let $G_x$ and $G_q$ be the Jacobian matrices of $g$ with respect to $x$ and to $q$ at $(m,0)$, and keep the first two terms of the Taylor series of $g$ at $(m,0)$:
+Let $x\sim\N(m,P)$ in $\R^n$ and $q\sim\N(0,Q)$ be independent. Let $g$ be a differentiable map, and let $y=g(x,q)$ in $\R^d$. In general $y$ is not Gaussian. We approximate it by a Gaussian as follows.
+
+Let $G_x$ and $G_q$ be the Jacobian matrices of $g$ with respect to $x$ and to $q$, both at $(m,0)$. Keep the first two terms of the Taylor series of $g$ at $(m,0)$:
 \begin{equation}\label{eq:taylor}
   g(x,q)\approx g(m,0)+G_x(x-m)+G_qq .
 \end{equation}
@@ -216,9 +222,13 @@ The \emph{extended Kalman filter} is the following recursion.
 \end{description}
 \end{definition}
 
-The outputs $\hat x_k$ and $P_k$ of the recursion approximate the conditional mean and covariance of $x_k$; we keep the same symbols for them. With additive noise, $L_{k-1}=I$ and $M_k=I$, and \cref{def:ekf} is \cite[Alg.~5.4]{Sarkka2013}. It is derived in \cite[\S5.2]{Sarkka2013}: \cref{def:lin} replaces the joint density of $x_{k-1}$ and $x_k$ by a Gaussian, whose marginal is the prediction, and the joint density of $x_k$ and $y_k$ by a Gaussian, whose conditional given $y_k$ is the update, both by \cref{lem:cond}.
+The estimates $\hat x_k^-$ and $\hat x_k$ of the recursion are not the exact conditional means. They approximate them. In the same way, $P_k^-$ and $P_k$ approximate the conditional covariances. We keep the same symbols for the approximations.
 
-For linear $f$ and $h$ with additive noise the Taylor polynomials are exact, and the extended Kalman filter is the Kalman filter, \cref{thm:kf}.
+When the noise is additive, the noise Jacobians are identity matrices, $L_{k-1}=I$ and $M_k=I$. The filter is then \cite[Alg.~5.4]{Sarkka2013}.
+
+The filter is derived in \cite[\S5.2]{Sarkka2013}, one step at a time. In the prediction step, the state $x_k=f(x_{k-1},q_{k-1})$ is a function of the Gaussian $x_{k-1}$. \Cref{def:lin} replaces the joint density of $x_{k-1}$ and $x_k$ by a Gaussian. The marginal of $x_k$ in this Gaussian, given by \cref{lem:cond}, is the predicted density. In the update step, the output $y_k=h(x_k,r_k)$ is a function of the Gaussian $x_k$. \Cref{def:lin} replaces the joint density of $x_k$ and $y_k$ by a Gaussian. The conditional density of $x_k$ given $y_k$ in this Gaussian, again given by \cref{lem:cond}, is the filtering density.
+
+If $f$ and $h$ are linear and the noise is additive, the Taylor polynomials are exact. Then no approximation is made, and the extended Kalman filter is the Kalman filter, \cref{thm:kf}.
 
 \begin{remark}[Linear structure in the extended Kalman filter]\label{rem:linear}
 The extended Kalman filter uses four operations of the vector space $\R^n$:
@@ -239,7 +249,11 @@ with $q_{k-1}\sim\N(0,Q)$ and $r_k\sim\N(0,\sigma^2I_2)$. The noise is additive,
 \begin{equation*}
   H_k=\begin{bmatrix}-\sin\hat\theta_k^-\\ \cos\hat\theta_k^-\end{bmatrix},\qquad S_k=P_k^-H_kH_k\T+\sigma^2I_2 .
 \end{equation*}
-Since $H_k\T H_k=1$, $S_kH_k=(P_k^-+\sigma^2)H_k$, so $H_k$ is an eigenvector of $S_k$ with eigenvalue $P_k^-+\sigma^2$, and the gain is $K_k=P_k^-H_k\T S_k^{-1}=\frac{P_k^-}{P_k^-+\sigma^2}H_k\T$. The correction $K_kz_k$ is the component of the innovation along the tangent direction of the circle at $(\cos\hat\theta_k^-,\sin\hat\theta_k^-)$, scaled by $P_k^-/(P_k^-+\sigma^2)$. \Cref{fig:angle-ekf} shows one realization.
+The gain has a simple form. The vector $H_k$ has unit length, $H_k\T H_k=1$. So $S_kH_k=(P_k^-+\sigma^2)H_k$, and $H_k$ is an eigenvector of $S_k$ with eigenvalue $P_k^-+\sigma^2$. Therefore
+\begin{equation*}
+  K_k=P_k^-H_k\T S_k^{-1}=\frac{P_k^-}{P_k^-+\sigma^2}\,H_k\T .
+\end{equation*}
+The vector $H_k$ is the tangent direction of the unit circle at the predicted output $(\cos\hat\theta_k^-,\sin\hat\theta_k^-)$. The correction $K_kz_k$ takes the component of the innovation along this tangent and scales it by $P_k^-/(P_k^-+\sigma^2)$. \Cref{fig:angle-ekf} shows one realization.
 \end{example}
 
 \begin{figure}[ht]

@@ -116,7 +116,11 @@ In particular $g(y)=\hat x$ minimizes $\E[(x-g(y))^2]$.
 A \emph{random vector} in $\R^n$ is a tuple $x=(x^1,\dots,x^n)$ of random variables.
 \end{definition}
 
-Densities, joint densities, marginals, conditional densities, Bayes' rule, expectation, the conditional mean and \cref{thm:mmse} carry over from random variables to random vectors. Integrals over $\R$ become integrals over $\R^n$, and in \cref{thm:mmse} the square becomes the squared Euclidean norm. We use them for random vectors without further comment. The new objects are the covariance matrix and the Gaussian density on $\R^n$.
+Most of \cref{sec:rv,sec:cond} carries over to random vectors unchanged. This includes densities, joint and marginal densities, conditional densities, Bayes' rule, expectation and the conditional mean. Integrals over $\R$ become integrals over $\R^n$.
+
+\Cref{thm:mmse} also carries over. The square $(x-g(y))^2$ becomes the squared Euclidean norm $\norm{x-g(y)}^2$.
+
+Two objects are new: the covariance matrix and the Gaussian density on $\R^n$.
 
 \begin{definition}[Covariance matrix and conditional covariance]
 The \emph{mean} of a random vector $x$ in $\R^n$ is $m=\E[x]\in\R^n$. Its \emph{covariance} is the $n\times n$ matrix $P=\E[(x-m)(x-m)\T]$. For a random vector $y$ in $\R^d$ with mean $\mu$, the \emph{cross-covariance} of $x$ and $y$ is the $n\times d$ matrix $\E[(x-m)(y-\mu)\T]$. The \emph{conditional covariance} of $x$ given $y$ is the covariance of the conditional density $p(x\given y)$,
@@ -210,7 +214,11 @@ defines a Markov sequence. If the noise is additive, $f(x,q)=f(x)+q$, and $q_{k-
 \end{proposition}
 
 \begin{proof}
-By induction, $x_{0:k-1}$ is a function of $x_0,q_0,\dots,q_{k-2}$, so it is independent of $q_{k-1}$. Fix $x_{0:k-1}$. Then $x_k=f(x_{k-1},q_{k-1})$ is a function of $x_{k-1}$ and $q_{k-1}$ alone, and the density of $q_{k-1}$ does not depend on $x_{0:k-1}$. So the conditional density of $x_k$ depends on $x_{0:k-1}$ only through $x_{k-1}$. With additive noise, $x_k$ is the constant $f(x_{k-1})$ plus $q_{k-1}$, and translating a density by a constant gives the stated transition density.
+By induction, $x_{0:k-1}$ is a function of $x_0,q_0,\dots,q_{k-2}$. So it is independent of $q_{k-1}$.
+
+Fix $x_{0:k-1}$. Then $x_k=f(x_{k-1},q_{k-1})$ is a function of $x_{k-1}$ and $q_{k-1}$ alone. The density of $q_{k-1}$ does not depend on $x_{0:k-1}$. So the conditional density of $x_k$ depends on $x_{0:k-1}$ only through $x_{k-1}$.
+
+With additive noise, $x_k$ is the constant $f(x_{k-1})$ plus $q_{k-1}$. Translating a density by a constant gives the stated transition density.
 \end{proof}
 
 \begin{example}[Scalar random walk]\label{ex:rw}
