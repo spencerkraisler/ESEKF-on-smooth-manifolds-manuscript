@@ -2,14 +2,14 @@
 
 \section{The error state}\label{sec:error}
 
-In this section the states and outputs follow the Gaussian state-space model \cref{eq:model}, and $\hat x_k^-$, $\hat x_k$, $P_k^-$, $P_k$ are the conditional means and covariances of \cref{ch:bayes}. We write $\hat x_0=\E[x_0]$ and $P_0$ for the covariance of $x_0$.
+In this section the states and outputs follow the Gaussian state-space model \cref{eq:model}, and $\hat x_k^-$, $\hat x_k$, $P_k^-$, $P_k$ are the conditional means and covariances of \cref{ch:bayes}.
 
 \begin{definition}[Errors and estimated error]\label{def:errors}
 The \emph{prior error} and the \emph{posterior error} are
 \begin{equation*}
   \delta x_k^-=x_k-\hat x_k^-,\qquad \delta x_k=x_k-\hat x_k,
 \end{equation*}
-with $\delta x_0=x_0-\hat x_0$. The \emph{estimated error} is the conditional mean of the prior error,
+for $k\ge1$ and, for the posterior error, also $k=0$. The \emph{estimated error} is the conditional mean of the prior error,
 \begin{equation*}
   \delta\hat x_k=\E[\delta x_k^-\given y_{1:k}] .
 \end{equation*}
@@ -152,13 +152,13 @@ The error is itself a random walk observed in noise, and the innovation is its o
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{figs/fig_rw_error.pdf}
-  \caption{The first step of the error-state Kalman filter for the random walk, \cref{ex:rw-eskf}, with $\hat x_0=0$, $P_0=1$, $Q=0.05$, $R=0.5$. Left: the predicted and filtering densities of the state. Right: the densities of the prior error before and after the output, and of the posterior error after the reset. Each density on the right is a density on the left translated, \cref{prop:error}. A Monte Carlo simulation with $4\times10^5$ samples reproduces the variances $P_1^-=1.05$ and $P_1=0.339$ to three digits.}
+  \caption{The first step of the error-state Kalman filter for the random walk, \cref{ex:rw-eskf}, with $\hat x_0=0$, $P_0=1$, $Q=0.05$, $R=0.5$. Left: the predicted and filtering densities of the state. Right: the densities of the prior error before and after the output, and of the posterior error after the reset. Each density on the right is a density on the left translated, \cref{prop:error}.}
   \label{fig:rw-error}
 \end{figure}
 
 \section{From the extended Kalman filter to the error-state extended Kalman filter}\label{sec:esekf}
 
-In this section the model is the Gaussian state-space model \cref{eq:model}. The estimates $\hat x_k^-$, $\hat x_k$ and covariances $P_k^-$, $P_k$ are the outputs of the recursion in \cref{def:esekf} below, and the errors $\delta x_k^-=x_k-\hat x_k^-$, $\delta x_k=x_k-\hat x_k$ and the innovation $z_k=y_k-h(\hat x_k^-,0)$ are defined with them.
+In this section the model is the Gaussian state-space model \cref{eq:model}. The estimates $\hat x_k^-$, $\hat x_k$ and covariances $P_k^-$, $P_k$ are the outputs of the extended Kalman filter, \cref{def:ekf}, and the errors $\delta x_k^-=x_k-\hat x_k^-$, $\delta x_k=x_k-\hat x_k$ and the innovation $z_k=y_k-h(\hat x_k^-,0)$ are defined with them.
 
 \begin{definition}[Error transforms]\label{def:err-transforms}
 The \emph{error transforms} at step $k$ are
@@ -169,14 +169,14 @@ for $v\in\R^n$.
 \end{definition}
 
 \begin{lemma}[Nonlinear error model]\label{lem:err-model}
-If $\hat x_k^-=f(\hat x_{k-1},0)$, then
+For every $k\ge1$,
 \begin{equation}\label{eq:err-model}
   \delta x_k^-=\varphi_k(\delta x_{k-1},q_{k-1}),\qquad z_k=\psi_k(\delta x_k^-,r_k).
 \end{equation}
 Both transforms vanish at the origin, $\varphi_k(0,0)=0$ and $\psi_k(0,0)=0$. The Jacobian matrices of $\varphi_k$ with respect to $v$ and $q$ at $(0,0)$ are $A_{k-1}$ and $L_{k-1}$, and those of $\psi_k$ with respect to $v$ and $r$ at $(0,0)$ are $H_k$ and $M_k$, the Jacobian matrices of the extended Kalman filter.
 \end{lemma}
 
-Given $y_{1:k-1}$, the estimates $\hat x_{k-1}$ and $\hat x_k^-$ are constants, and \cref{eq:err-model} is a Gaussian state-space model for the error. Its transforms are always linearized at the origin.
+Given $y_{1:k-1}$, the estimates $\hat x_{k-1}$ and $\hat x_k^-$ are constants, and \cref{eq:err-model} is a Gaussian state-space model for the error. Linearizing $\varphi_k$ and $\psi_k$ at the origin gives, by \cref{lem:err-model}, the Jacobian matrices of the extended Kalman filter.
 
 \begin{definition}[Error-state extended Kalman filter]\label{def:esekf}
 The \emph{error-state extended Kalman filter} is the following recursion.
@@ -238,6 +238,6 @@ the component of the innovation along this tangent direction, scaled. \Cref{fig:
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{figs/fig_angle_esekf.pdf}
-  \caption{The error-state extended Kalman filter for the rotating angle, \cref{ex:angle-esekf}, with the parameters of \cref{fig:angle-ekf}, over the first $40$ steps. The estimated error $\delta\hat x_k$ is the part of the prior error $\delta x_k^-$ that the output $y_k$ reveals. While $P_k^-$ is large it follows $\delta x_k^-$; once $P_k^-$ is small compared with $\sigma^2$, each output reveals little and $\delta\hat x_k$ stays near zero. An implementation that evaluates $\varphi_k$ and $\psi_k$ and differentiates them numerically at the origin reproduces the extended Kalman filter to within $10^{-15}$.}
+  \caption{The error-state extended Kalman filter for the rotating angle, \cref{ex:angle-esekf}, with the parameters of \cref{fig:angle-ekf}, over the first $40$ steps. The estimated error $\delta\hat x_k$ is the part of the prior error $\delta x_k^-$ that the output $y_k$ reveals. While $P_k^-$ is large it follows $\delta x_k^-$; once $P_k^-$ is small compared with $\sigma^2$, each output reveals little and $\delta\hat x_k$ stays near zero.}
   \label{fig:angle-esekf}
 \end{figure}

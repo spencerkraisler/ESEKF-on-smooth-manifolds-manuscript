@@ -70,8 +70,8 @@ For a random variable $x$ with density $p$ and a function $g:\R\to\R$, the \emph
 \end{equation*}
 whenever the integral converges absolutely. For a function $g(x,y)$ of two random variables, the integral is against the joint density. Expectation is linear.
 
-\begin{definition}[Mean, variance and covariance]
-The \emph{mean} of $x$ is $m_x=\E[x]$. The \emph{variance} of $x$ is $\E[(x-m_x)^2]$. The \emph{covariance} of $x$ and $y$ is $\Cov(x,y)=\E[(x-m_x)(y-m_y)]$.
+\begin{definition}[Mean and variance]
+The \emph{mean} of $x$ is $m_x=\E[x]$. The \emph{variance} of $x$ is $\E[(x-m_x)^2]$.
 \end{definition}
 
 \subsection*{Conditional densities and Bayes' rule}
@@ -119,7 +119,7 @@ A \emph{random vector} in $\R^n$ is a tuple $x=(x^1,\dots,x^n)$ of random variab
 Densities, joint densities, marginals, conditional densities, Bayes' rule, expectation, the conditional mean and \cref{thm:mmse} carry over from random variables to random vectors. Integrals over $\R$ become integrals over $\R^n$, and in \cref{thm:mmse} the square becomes the squared Euclidean norm. We use them for random vectors without further comment. The new objects are the covariance matrix and the Gaussian density on $\R^n$.
 
 \begin{definition}[Covariance matrix and conditional covariance]
-The \emph{mean} of a random vector $x$ in $\R^n$ is $m=\E[x]\in\R^n$. Its \emph{covariance} is the $n\times n$ matrix $P=\E[(x-m)(x-m)\T]$. The \emph{conditional covariance} of $x$ given $y$ is the covariance of the conditional density $p(x\given y)$,
+The \emph{mean} of a random vector $x$ in $\R^n$ is $m=\E[x]\in\R^n$. Its \emph{covariance} is the $n\times n$ matrix $P=\E[(x-m)(x-m)\T]$. For a random vector $y$ in $\R^d$ with mean $\mu$, the \emph{cross-covariance} of $x$ and $y$ is the $n\times d$ matrix $\E[(x-m)(y-\mu)\T]$. The \emph{conditional covariance} of $x$ given $y$ is the covariance of the conditional density $p(x\given y)$,
 \begin{equation*}
   \Cov(x\given y)=\E\bigl[(x-\E[x\given y])(x-\E[x\given y])\T\bigm| y\bigr].
 \end{equation*}
@@ -218,7 +218,7 @@ Let $x_0\sim\N(m_0,P_0)$ and $q_{k-1}\sim\N(0,Q)$ be scalar and independent, and
 \begin{equation*}
   x_k=x_{k-1}+q_{k-1}.
 \end{equation*}
-By \cref{prop:state-markov} the transition density is $\N(x_k\given x_{k-1},Q)$. The sum of independent Gaussian random variables is Gaussian, with the sum of the means and the sum of the variances. So if $x_{k-1}\sim\N(m_0,P_{k-1})$, then $x_k\sim\N(m_0,P_{k-1}+Q)$, which is the marginal \cref{eq:ck}. By induction
+By \cref{prop:state-markov} the transition density is $\N(x_k\given x_{k-1},Q)$. The sum of independent Gaussian random variables is Gaussian, with the sum of the means and the sum of the variances. So if $x_{k-1}\sim\N(m_0,V)$, then $x_k\sim\N(m_0,V+Q)$, which is the marginal \cref{eq:ck}. By induction
 \begin{equation*}
   x_k\sim\N(m_0,\,P_0+kQ).
 \end{equation*}

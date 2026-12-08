@@ -131,7 +131,7 @@ with parameters given by the following recursion.
 The vector $z_k$ is the \emph{innovation}, $S_k$ is its covariance given $y_{1:k-1}$, and $K_k$ is the \emph{gain}.
 
 \begin{example}[Kalman filter for the random walk]\label{ex:rw-kf}
-The random walk of \cref{ex:rw} observed in noise is the scalar model
+The random walk of \cref{ex:rw} observed in noise is the scalar model with additive noise
 \begin{equation*}
   x_k=x_{k-1}+q_{k-1},\qquad y_k=x_k+r_k,
 \end{equation*}
@@ -145,7 +145,7 @@ The estimate moves toward each output by the fraction $K_k\in(0,1)$. \Cref{fig:r
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{figs/fig_rw_kf.pdf}
-  \caption{The Kalman filter for the random walk, \cref{ex:rw-kf}, with $\hat x_0=0$, $P_0=1$, $Q=0.05$, $R=0.5$. The shaded band is $\hat x_k\pm3P_k^{1/2}$. A grid-based evaluation of \cref{eq:predict,eq:update} gives the same means and variances to within $10^{-6}$.}
+  \caption{The Kalman filter for the random walk, \cref{ex:rw-kf}, with $\hat x_0=0$, $P_0=1$, $Q=0.05$, $R=0.5$. The shaded band is $\hat x_k\pm3P_k^{1/2}$.}
   \label{fig:rw-kf}
 \end{figure}
 
@@ -155,7 +155,7 @@ For nonlinear $f$ or $h$, the predicted and filtering densities of \cref{thm:bay
 
 \subsection*{Linear approximation}
 
-Let $x\sim\N(m,P)$ in $\R^n$ and $q\sim\N(0,Q)$ be independent, and let $y=g(x,q)$ in $\R^d$. By a change of variables, $y$ is not Gaussian unless $g$ is affine. A Gaussian approximation is formed as follows. Let $G_x$ and $G_q$ be the Jacobian matrices of $g$ with respect to $x$ and to $q$ at $(m,0)$, and keep the first two terms of the Taylor series of $g$ at $(m,0)$:
+Let $x\sim\N(m,P)$ in $\R^n$ and $q\sim\N(0,Q)$ be independent, and let $y=g(x,q)$ in $\R^d$. Let $g$ be differentiable. In general $y$ is not Gaussian. A Gaussian approximation is formed as follows. Let $G_x$ and $G_q$ be the Jacobian matrices of $g$ with respect to $x$ and to $q$ at $(m,0)$, and keep the first two terms of the Taylor series of $g$ at $(m,0)$:
 \begin{equation}\label{eq:taylor}
   g(x,q)\approx g(m,0)+G_x(x-m)+G_qq .
 \end{equation}
@@ -247,7 +247,7 @@ with $q_{k-1}\sim\N(0,Q)$ and $r_k\sim\N(0,\sigma^2I_2)$. The noise is additive,
 \begin{equation*}
   H_k=\begin{bmatrix}-\sin\hat\theta_k^-\\ \cos\hat\theta_k^-\end{bmatrix},\qquad S_k=P_k^-H_kH_k\T+\sigma^2I_2 .
 \end{equation*}
-Since $H_k\T H_k=1$, the gain is $K_k=P_k^-H_k\T S_k^{-1}=\frac{P_k^-}{P_k^-+\sigma^2}H_k\T$. The correction $K_kz_k$ is the component of the innovation along the tangent direction of the circle at $(\cos\hat\theta_k^-,\sin\hat\theta_k^-)$, scaled by $P_k^-/(P_k^-+\sigma^2)$. \Cref{fig:angle-ekf} shows one realization.
+Since $H_k\T H_k=1$, $S_kH_k=(P_k^-+\sigma^2)H_k$, so $H_k$ is an eigenvector of $S_k$ with eigenvalue $P_k^-+\sigma^2$, and the gain is $K_k=P_k^-H_k\T S_k^{-1}=\frac{P_k^-}{P_k^-+\sigma^2}H_k\T$. The correction $K_kz_k$ is the component of the innovation along the tangent direction of the circle at $(\cos\hat\theta_k^-,\sin\hat\theta_k^-)$, scaled by $P_k^-/(P_k^-+\sigma^2)$. \Cref{fig:angle-ekf} shows one realization.
 \end{example}
 
 \begin{figure}[ht]
