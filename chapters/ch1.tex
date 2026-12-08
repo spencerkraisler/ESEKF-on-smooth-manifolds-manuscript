@@ -100,7 +100,7 @@ For a fixed $y$, the \emph{conditional mean} is the mean of the posterior,
 \begin{equation*}
   \E[x\given y]=\int_{\R}x\,p(x\given y)\,\dd x .
 \end{equation*}
-It is a function of $y$. Applied to the random variable $y$, it is itself a random variable, $\hat x:=\E[x\given y]$. This is the \emph{estimate} of $x$ from $y$, and we always treat it as a random variable. Its \emph{error} is $e:=x-\hat x$.
+It is a function of $y$. Applied to the random variable $y$, it is itself a random variable, $\hat x:=\E[x\given y]$. This is the \emph{estimate} of $x$ from $y$, and we always treat it as a random variable. Its \emph{error} is $x-\hat x$.
 
 \begin{theorem}[The conditional mean minimizes the mean-square error {\cite[\S2.4]{Sarkka2013}}]\label{thm:mmse}
 Let $\E[x^2]<\infty$. For every function $g:\R\to\R$ with $\E[g(y)^2]<\infty$,
