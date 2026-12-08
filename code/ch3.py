@@ -72,9 +72,9 @@ x1 = x0 + np.sqrt(Q) * rng.standard_normal(N)
 y1 = x1 + np.sqrt(R) * rng.standard_normal(N)
 xp1, Pp1 = x0h, P0 + Q
 K1 = Pp1 / (Pp1 + R)
-e1m = x1 - xp1                                   # prior error
+e1m = x1 - xp1                                   # predicted error
 eh1 = K1 * (y1 - xp1)                            # estimated error
-e1 = x1 - (xp1 + eh1)                            # posterior error
+e1 = x1 - (xp1 + eh1)                            # filtered error
 print('E1 Monte Carlo: Var e1- = %.4f (P1- = %.4f), Var e1 = %.4f (P1 = %.4f), '
       'E[e1 eh1] = %.1e' % (e1m.var(), Pp1, e1.var(), Pp1 * R / (Pp1 + R), np.mean(e1 * eh1)))
 assert abs(e1m.var() - Pp1) < 0.01 and abs(e1.var() - Pp1 * R / (Pp1 + R)) < 0.01
@@ -125,7 +125,7 @@ for y in YS:
     Kg = Pp * H.T @ np.linalg.inv(S)
     m = mp + (Kg @ (y - h(mp, 0))).item(); P = Pp - (Kg @ S @ Kg.T).item()
     ekf.append((mp, Pp, m, P))
-# ESEKF in error form: error transforms phi, psi, Jacobians at 0 by complex step
+# ESEKF in error form: error dynamics phi and error output map psi, Jacobians at 0 by complex step
 xh, P = th0h, P0
 es, EH = [], []
 for y in YS:
@@ -147,7 +147,7 @@ d = np.max(np.abs(np.array(ekf) - np.array(es)))
 print('E2: ESEKF (error form, complex-step Jacobians) vs EKF, max |difference| = %.1e' % d)
 assert d < 1e-12
 es = np.array(es); EH = np.array(EH)
-EM = TH - es[:, 0]                       # prior error e_k^-
+EM = TH - es[:, 0]                       # predicted error e_k^-
 Kp = 40
 kk = np.arange(1, Kp + 1); es = es[:Kp]; EM = EM[:Kp]; EH = EH[:Kp]
 fig, ax = plt.subplots(figsize=(6.3, 2.4))
